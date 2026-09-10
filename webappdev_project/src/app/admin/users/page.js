@@ -91,7 +91,9 @@ export default function UsersDirectoryPage() {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Registered</span>
-              <span className="rounded-full bg-slate-100 p-2 text-slate-600">👥</span>
+              <span className="rounded-full bg-slate-100 p-2 text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">
+                <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4" />
+              </svg></span>
             </div>
             <p className="mt-2 text-3xl font-bold text-slate-900">{totalUsers}</p>
             <p className="mt-1 text-xs text-slate-500">All registered system users</p>
@@ -100,7 +102,9 @@ export default function UsersDirectoryPage() {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Caretakers</span>
-              <span className="rounded-full bg-emerald-50 p-2 text-emerald-600">🏡</span>
+              <span className="rounded-full bg-emerald-50 p-2 text-emerald-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bluesky" viewBox="0 0 16 16">
+                <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+              </svg></span>
             </div>
             <p className="mt-2 text-3xl font-bold text-emerald-700">{totalCaretakers}</p>
             <p className="mt-1 text-xs text-slate-500">Parents & primary guardians</p>
@@ -109,7 +113,8 @@ export default function UsersDirectoryPage() {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Staff Members</span>
-              <span className="rounded-full bg-blue-50 p-2 text-blue-600">📋</span>
+              <span className="rounded-full bg-blue-50 p-2 text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-person" viewBox="0 0 16 16"> <path d="M12 1a1 1 0 0 1 1 1v10.755S12 11 8 11s-5 1.755-5 1.755V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z" /> <path d="M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6" /> </svg>
+              </span>
             </div>
             <p className="mt-2 text-3xl font-bold text-blue-700">{totalStaff}</p>
             <p className="mt-1 text-xs text-slate-500">Administrators & facility staff</p>
@@ -214,8 +219,8 @@ export default function UsersDirectoryPage() {
                       <td className="px-6 py-4">
                         <span
                           className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${user.userType === "Staff Member"
-                              ? "bg-blue-100 text-blue-800"
-                              : "bg-emerald-100 text-emerald-800"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-emerald-100 text-emerald-800"
                             }`}
                         >
                           {user.userType}
