@@ -35,6 +35,21 @@ const INITIAL_ADD_REQUESTS = [
     userType: "Staff Member",
     notes: "Applied for Assistant Teacher role.",
     submittedAt: "2026-09-09"
+  },
+  {
+    id: "req_add_3",
+    type: "ADD",
+    firstName: "Juan",
+    lastName: "Garcia",
+    email: "j.garcia@example.com",
+    phone: "(210) 345-6789",
+    street: "123 Main St",
+    city: "San Antonio",
+    state: "TX",
+    zipCode: "78205",
+    userType: "Caretaker",
+    notes: "New parent enrolling child for fall session.",
+    submittedAt: "2026-09-11"
   }
 ];
 
@@ -48,6 +63,18 @@ const INITIAL_REMOVE_REQUESTS = [
     username: "agarcia31",
     userType: "Caretaker",
     email: "agarcia@example.com",
+    reason: "Child aged out of center care.",
+    submittedAt: "2026-09-07"
+  },
+  {
+    id: "req_rem_2",
+    type: "REMOVE",
+    userId: "usr_4",
+    firstName: "Juan",
+    lastName: "Garcia",
+    username: "jgarcia42",
+    userType: "Caretaker",
+    email: "j.garcia@example.com",
     reason: "Child aged out of center care.",
     submittedAt: "2026-09-07"
   }
@@ -236,3 +263,12 @@ export function rejectRemoveRequest(id) {
 
   return updatedPending;
 }
+
+export function resetPendingRequests() {
+  const initial = { addRequests: INITIAL_ADD_REQUESTS, removeRequests: INITIAL_REMOVE_REQUESTS };
+  if (typeof window !== "undefined") {
+    localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(initial));
+  }
+  return initial;
+}
+
