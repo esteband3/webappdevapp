@@ -1,6 +1,7 @@
 "use client";
 
 const STORAGE_KEY = "smart_children_users_v1";
+const ARCHIVED_STORAGE_KEY = "smart_children_archived_users_v1";
 
 export const INITIAL_USERS = [
   {
@@ -76,12 +77,34 @@ export function saveUsers(users) {
   }
 }
 
+export function getArchivedUsers() {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(ARCHIVED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.error("Error reading archived users from localStorage:", err);
+    return [];
+  }
+}
+
+export function saveArchivedUsers(users) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(ARCHIVED_STORAGE_KEY, JSON.stringify(users));
+  } catch (err) {
+    console.error("Error saving archived users to localStorage:", err);
+  }
+}
+
 export function generateUsername(firstName, lastName, currentUsers = []) {
   if (!firstName || !lastName) return "";
 
   const firstInitial = firstName.trim().charAt(0).toLowerCase();
   const cleanLastName = lastName.trim().toLowerCase().replace(/[^a-z]/g, "");
-  
+
   const existingUsernames = currentUsers.map((u) => u.username?.toLowerCase()).filter(Boolean);
 
   for (let number = 10; number <= 99; number++) {
@@ -91,7 +114,6 @@ export function generateUsername(firstName, lastName, currentUsers = []) {
     }
   }
 
-  // Fallback random suffix if 10-99 all taken
   return `${firstInitial}${cleanLastName}${Math.floor(100 + Math.random() * 900)}`;
 }
 
@@ -120,11 +142,52 @@ export function addUser(userData) {
   return newUser;
 }
 
-export function deleteUser(id) {
+export function archiveUser(id) {
   const currentUsers = getStoredUsers();
-  const updatedList = currentUsers.filter((u) => u.id !== id);
-  saveUsers(updatedList);
-  return updatedList;
+  const targetUser = currentUsers.find((u) => u.id === id);
+
+  if (!targetUser) return { activeUsers: currentUsers, archivedUsers: getArchivedUsers() };
+
+  const updatedActive = currentUsers.filter((u) => u.id !== id);
+  saveUsers(updatedActive);
+
+  const currentArchived = getArchivedUsers();
+  const archivedRecord = {
+    ...targetUser,
+    status: "Archived",
+    archivedAt: new Date().toISOString().split("T")[0]
+  };
+
+  const updatedArchived = [archivedRecord, ...currentArchived.filter((u) => u.id !== id)];
+  saveArchivedUsers(updatedArchived);
+
+  return { activeUsers: updatedActive, archivedUsers: updatedArchived };
+}
+
+export function restoreUser(id) {
+  const currentArchived = getArchivedUsers();
+  const targetUser = currentArchived.find((u) => u.id === id);
+
+  if (!targetUser) return { activeUsers: getStoredUsers(), archivedUsers: currentArchived };
+
+  const updatedArchived = currentArchived.filter((u) => u.id !== id);
+  saveArchivedUsers(updatedArchived);
+
+  const currentActive = getStoredUsers();
+  const restoredRecord = {
+    ...targetUser,
+    status: "Active"
+  };
+  delete restoredRecord.archivedAt;
+
+  const updatedActive = [restoredRecord, ...currentActive.filter((u) => u.id !== id)];
+  saveUsers(updatedActive);
+
+  return { activeUsers: updatedActive, archivedUsers: updatedArchived };
+}
+
+export function deleteUser(id) {
+  return archiveUser(id);
 }
 
 export function getUserById(id) {
@@ -156,4 +219,3 @@ export function updateUser(id, updatedFields) {
   saveUsers(updatedList);
   return updatedUser;
 }
-

@@ -3,30 +3,40 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import AdminNavBar from "../../../components/adminNavBar";
-import { getStoredUsers, deleteUser } from "../../../utils/userStorage";
+import { getStoredUsers, archiveUser } from "../../../utils/userStorage";
 
 export default function UsersDirectoryPage() {
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("All");
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [archivedNotice, setArchivedNotice] = useState("");
 
   useEffect(() => {
     setUsers(getStoredUsers());
   }, []);
 
   const handleDelete = (id) => {
-    const updated = deleteUser(id);
-    setUsers(updated);
+    const target = users.find((u) => u.id === id);
+    const { activeUsers } = archiveUser(id);
+    setUsers(activeUsers);
     setDeleteConfirmId(null);
+    if (target) {
+      setArchivedNotice(`${target.firstName} ${target.lastName} was moved to the archive.`);
+    }
   };
 
   const filteredUsers = users.filter((user) => {
+    const term = searchTerm.toLowerCase();
+    const cleanSearchDigits = searchTerm.replace(/\D/g, "");
+
     const matchesSearch =
-      user.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      user.firstName?.toLowerCase().includes(term) ||
+      user.lastName?.toLowerCase().includes(term) ||
+      user.username?.toLowerCase().includes(term) ||
+      user.email?.toLowerCase().includes(term) ||
+      user.phone?.toLowerCase().includes(term) ||
+      (cleanSearchDigits.length > 0 && user.phone?.replace(/\D/g, "").includes(cleanSearchDigits));
 
     const matchesRole =
       selectedRole === "All" || user.userType === selectedRole;
@@ -59,6 +69,22 @@ export default function UsersDirectoryPage() {
             <span className="text-lg">+</span> Add New User
           </Link>
         </div>
+
+        {/* Archived Feedback Notice */}
+        {archivedNotice && (
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 flex items-center justify-between shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">📦</span>
+              <span className="text-sm font-medium">{archivedNotice}</span>
+            </div>
+            <Link
+              href="/admin/archive"
+              className="rounded-lg bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 transition"
+            >
+              View Archive →
+            </Link>
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -97,7 +123,7 @@ export default function UsersDirectoryPage() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by name, username, or email..."
+              placeholder="Search by name, username, email, or phone number..."
               className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
             />
             <span className="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
@@ -187,11 +213,10 @@ export default function UsersDirectoryPage() {
 
                       <td className="px-6 py-4">
                         <span
-                          className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                            user.userType === "Staff Member"
+                          className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${user.userType === "Staff Member"
                               ? "bg-blue-100 text-blue-800"
                               : "bg-emerald-100 text-emerald-800"
-                          }`}
+                            }`}
                         >
                           {user.userType}
                         </span>
@@ -200,35 +225,35 @@ export default function UsersDirectoryPage() {
                       <td className="px-6 py-4 text-right">
                         {deleteConfirmId === user.id ? (
                           <div className="flex items-center justify-end gap-2">
-                            <span className="text-xs font-medium text-red-600">Confirm?</span>
+                            <span className="text-xs font-medium text-red-600">Remove user?</span>
                             <button
                               onClick={() => handleDelete(user.id)}
-                              className="rounded px-2.5 py-1 text-xs font-bold bg-red-600 text-white hover:bg-red-700 transition"
+                              className="rounded-lg px-2.5 py-1 text-xs font-bold bg-red-700 text-white hover:bg-red-800 transition"
                             >
                               Yes
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(null)}
-                              className="rounded px-2.5 py-1 text-xs font-medium bg-slate-200 text-slate-700 hover:bg-slate-300 transition"
+                              className="rounded-lg px-2.5 py-1 text-xs font-medium bg-slate-200 text-slate-700 hover:bg-slate-300 transition"
                             >
-                              No
+                              Cancel
                             </button>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-2">
                             <Link
                               href={`/admin/users/edit/${user.id}`}
-                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-red-700 transition"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition"
                               title="Edit User Profile"
                             >
-                              ✏️ Edit
+                              Edit Profile
                             </Link>
                             <button
                               onClick={() => setDeleteConfirmId(user.id)}
-                              className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
-                              title="Delete User"
+                              className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800 shadow-sm"
+                              title="Remove user"
                             >
-                              🗑️
+                              Remove User
                             </button>
                           </div>
                         )}

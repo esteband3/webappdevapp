@@ -29,7 +29,7 @@ export default function AdminPage() {
             Administrator Dashboard
           </h2>
           <p className="mt-1 text-slate-500">
-            Welcome back, Admin! Manage users, caretakers, staff, and system requests.
+            Welcome back, Admin!
           </p>
         </div>
 

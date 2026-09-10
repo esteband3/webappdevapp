@@ -68,14 +68,6 @@ export default function AdminNavbar() {
                 </Link>
 
                 <Link
-                  href="/admin/users/search"
-                  className="block px-4 py-3 text-slate-700 hover:bg-red-50 hover:text-red-700"
-                  onClick={() => setUsersOpen(false)}
-                >
-                  Search User
-                </Link>
-
-                <Link
                   href="/admin/users"
                   className="block px-4 py-3 text-slate-700 hover:bg-red-50 hover:text-red-700"
                   onClick={() => setUsersOpen(false)}
@@ -128,6 +120,15 @@ export default function AdminNavbar() {
           </div>
 
 
+          {/* Archive Tab */}
+          <Link
+            href="/admin/archive"
+            className="rounded-lg px-4 py-2 font-medium transition hover:bg-red-800"
+          >
+            Archive
+          </Link>
+
+
           {/* Admin Dropdown */}
           <div className="relative">
 
@@ -144,14 +145,6 @@ export default function AdminNavbar() {
 
             {adminOpen && (
               <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg bg-white py-2 text-sm shadow-lg">
-
-                <Link
-                  href="/admin/profile"
-                  className="block px-4 py-3 text-slate-700 hover:bg-red-50 hover:text-red-700"
-                  onClick={() => setAdminOpen(false)}
-                >
-                  My Profile
-                </Link>
 
                 <Link
                   href="/login"
