@@ -79,7 +79,8 @@ export default function ArchivePage() {
         <div className="mb-8 max-w-sm rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Archived Accounts</span>
-            <span className="rounded-full bg-amber-50 p-2 text-amber-600 text-sm">📦</span>
+            <span className="rounded-full bg-amber-50 p-2 text-amber-600 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-box-seam" viewBox="0 0 16 16"> <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z" /> </svg></span>
           </div>
           <p className="mt-2 text-3xl font-bold text-slate-900">{archivedUsers.length}</p>
           <p className="mt-1 text-xs text-slate-500">Preserved accounts stored in archive</p>
@@ -95,15 +96,17 @@ export default function ArchivePage() {
               placeholder="Search archive by name, username, email, or phone number..."
               className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
             />
-            <span className="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+            <span className="absolute left-3.5 top-2.5 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16"> <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" /> </svg>
+            </span>
           </div>
         </div>
 
         {/* Archive Table */}
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           {filteredArchived.length === 0 ? (
-            <div className="p-12 text-center">
-              <span className="text-4xl">📦</span>
+            <div className="p-12 text-center flex flex-col items-center justify-center">
+              <span className="inline-flex items-center justify-center text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" className="bi bi-box-seam" viewBox="0 0 16 16"> <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z" /> </svg></span>
               <h3 className="mt-3 text-lg font-bold text-slate-800">
                 {archivedUsers.length === 0 ? "Archive is empty" : "No matching archived users"}
               </h3>
@@ -178,7 +181,7 @@ export default function ArchivePage() {
                           className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm"
                           title="Restore user to active directory"
                         >
-                          🔄 Restore User
+                          Restore User
                         </button>
                       </td>
                     </tr>
