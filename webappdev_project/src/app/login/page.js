@@ -2,44 +2,75 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  const [securityCode, setSecurityCode] = useState("");
+
+  const [loginStep, setLoginStep] = useState("login");
+
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // Hard-coded demo 2FA information
+  const DEMO_EMAIL = "admin@smartchildren.com";
+  const DEMO_CODE = "1234";
 
   const handleLogin = (event) => {
     event.preventDefault();
 
-    // Clear any previous error
     setError("");
+    setSuccessMessage("");
 
-    // Check for empty fields
-    if (!username.trim() || !password) {
-      setError("Please enter your username and password.");
-      return;
-    }
-
-    // Temporary administrator credentials
-    // These are only being used for Assignment 1.
+    // Current hard-coded administrator credentials
     if (username === "admin" && password === "Admin123") {
-      router.push("/admin");
+
+      // Move to the 2FA step
+      setLoginStep("verification");
+
+      setSuccessMessage(
+        `A four-digit security code was sent to ${DEMO_EMAIL}.`
+      );
+
     } else {
       setError("Invalid username or password.");
     }
   };
 
+  const handleVerification = (event) => {
+    event.preventDefault();
+
+    setError("");
+    setSuccessMessage("");
+
+    if (securityCode === DEMO_CODE) {
+      router.push("/admin");
+    } else {
+      setError("Invalid security code. Please try again.");
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setLoginStep("login");
+    setSecurityCode("");
+    setError("");
+    setSuccessMessage("");
+  };
+
   return (
-    <main className="min-h-screen bg-red-700 flex items-center justify-center px-6">
+    <main className="flex min-h-screen items-center justify-center bg-red-700 px-6 py-10">
 
       <div className="w-full max-w-md">
 
-        {/* Application title */}
-        <div className="text-center mb-8">
+        {/* Logo / Title */}
+        <div className="mb-6 text-center text-white">
 
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="text-3xl font-bold">
             Smart Children
           </h1>
 
@@ -49,87 +80,237 @@ export default function LoginPage() {
 
         </div>
 
-
-        {/* Login card */}
+        {/* Login Card */}
         <div className="rounded-2xl bg-white p-8 shadow-xl">
 
-          <h2 className="text-2xl font-semibold text-slate-800">
-            Welcome Back
-          </h2>
+          {loginStep === "login" ? (
+            <>
+              {/* Login Header */}
+              <div className="mb-7">
 
-          <p className="mt-2 text-sm text-slate-500">
-            Sign in to access the administrator portal.
-          </p>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  Administrator Login
+                </h2>
 
+                <p className="mt-1 text-sm text-slate-500">
+                  Sign in to access the Smart Children administration portal.
+                </p>
 
-          <form onSubmit={handleLogin} className="mt-8 space-y-5">
-
-            {/* Username */}
-            <div>
-
-              <label
-                htmlFor="username"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Username
-              </label>
-
-              <input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="Enter your username"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-800 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              />
-
-            </div>
-
-
-            {/* Password */}
-            <div>
-
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
-
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-800 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              />
-
-            </div>
-
-
-            {/* Error message */}
-            {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {error}
               </div>
-            )}
 
+              {/* Error */}
+              {error && (
+                <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                  {error}
+                </div>
+              )}
 
-            {/* Sign in button */}
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700"
-            >
-              Sign In
-            </button>
+              {/* Login Form */}
+              <form
+                onSubmit={handleLogin}
+                className="space-y-5"
+              >
 
-          </form>
+                {/* Username */}
+                <div>
+                  <label
+                    htmlFor="username"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Username
+                  </label>
+
+                  <input
+                    id="username"
+                    type="text"
+                    value={username}
+                    onChange={(event) =>
+                      setUsername(event.target.value)
+                    }
+                    required
+                    autoComplete="username"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                    placeholder="Enter your username"
+                  />
+                </div>
+
+                {/* Password */}
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Password
+                  </label>
+
+                  <input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(event) =>
+                      setPassword(event.target.value)
+                    }
+                    required
+                    autoComplete="current-password"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                    placeholder="Enter your password"
+                  />
+                </div>
+
+                {/* Login Button */}
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800 focus:ring-4 focus:ring-red-200"
+                >
+                  Continue to Verification
+                </button>
+
+              </form>
+
+              {/* Account Request */}
+              <div className="mt-7 border-t border-slate-200 pt-6">
+
+                <p className="text-center text-sm text-slate-500">
+                  Don't have an account?
+                </p>
+
+                <Link
+                  href="/account-request"
+                  className="mt-3 flex w-full items-center justify-center rounded-xl border border-red-700 bg-white py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                >
+                  Create an Account Request
+                </Link>
+
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Verification Header */}
+              <div className="mb-7">
+
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-700">
+
+                  {/* Shield / Security SVG */}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    fill="currentColor"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M5.072 0.56a.5.5 0 0 1 .46-.02l2.468 1.01 2.468-1.01a.5.5 0 0 1 .46.02l3.5 2A.5.5 0 0 1 14.68 3v3.5c0 3.11-1.34 6.02-3.68 7.98a5.67 5.67 0 0 1-2.68 1.42 5.67 5.67 0 0 1-2.68-1.42C3.34 12.52 2 9.61 2 6.5V3a.5.5 0 0 1 .252-.44zM8 2.02 3 4.02V6.5c0 2.77 1.18 5.32 3.32 7.11A4.66 4.66 0 0 0 8 14.5a4.66 4.66 0 0 0 1.68-.89C11.82 11.82 13 9.27 13 6.5V4.02z" />
+                  </svg>
+
+                </div>
+
+                <h2 className="text-2xl font-bold text-slate-900">
+                  Two-Factor Verification
+                </h2>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Enter the four-digit security code sent to your email
+                  address.
+                </p>
+
+              </div>
+
+              {/* Success */}
+              {successMessage && (
+                <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                  {successMessage}
+                </div>
+              )}
+
+              {/* Error */}
+              {error && (
+                <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                  {error}
+                </div>
+              )}
+
+              {/* Verification Form */}
+              <form
+                onSubmit={handleVerification}
+                className="space-y-5"
+              >
+
+                <div>
+                  <label
+                    htmlFor="securityCode"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Security Code
+                  </label>
+
+                  <input
+                    id="securityCode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength="4"
+                    value={securityCode}
+                    onChange={(event) =>
+                      setSecurityCode(
+                        event.target.value.replace(/\D/g, "")
+                      )
+                    }
+                    required
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                    placeholder="0000"
+                  />
+                </div>
+
+                {/* Demo Information */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                  <p className="font-semibold text-slate-800">
+                    Demo Verification
+                  </p>
+
+                  <p className="mt-1">
+                    Demo Code:
+                  </p>
+
+                  <p className="mt-2 font-mono font-bold text-red-700">
+                    1234
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800 focus:ring-4 focus:ring-red-200"
+                >
+                  Verify & Continue
+                </button>
+
+              </form>
+
+              {/* Back */}
+              <button
+                type="button"
+                onClick={handleBackToLogin}
+                className="mt-5 flex w-full items-center justify-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800"
+              >
+                {/* Left Arrow SVG */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"
+                  />
+                </svg>
+
+                Back to Login
+              </button>
+
+            </>
+          )}
 
         </div>
-
       </div>
-
     </main>
   );
 }

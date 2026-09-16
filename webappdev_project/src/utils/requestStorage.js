@@ -272,3 +272,31 @@ export function resetPendingRequests() {
   return initial;
 }
 
+export function submitAccountRequest(requestData) {
+  const current = getPendingRequests();
+
+  const newRequest = {
+    id: `req_add_${Date.now()}`,
+    type: "ADD",
+    firstName: requestData.firstName,
+    lastName: requestData.lastName,
+    email: requestData.email,
+    phone: requestData.phone,
+    street: requestData.street,
+    city: requestData.city,
+    state: requestData.state,
+    zipCode: requestData.zipCode,
+    userType: requestData.userType,
+    notes: requestData.notes || "",
+    submittedAt: new Date().toISOString().split("T")[0]
+  };
+
+  const updatedPending = {
+    ...current,
+    addRequests: [newRequest, ...current.addRequests]
+  };
+
+  savePendingRequests(updatedPending);
+
+  return newRequest;
+}
