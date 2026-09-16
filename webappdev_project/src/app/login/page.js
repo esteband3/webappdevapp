@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { DEMO_ACCOUNTS, setAuth } from "../../utils/authStorage";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,8 +19,8 @@ export default function LoginPage() {
   const [successMessage, setSuccessMessage] = useState("");
 
   // Hard-coded demo 2FA information
-  const DEMO_EMAIL = "admin@smartchildren.com";
   const DEMO_CODE = "1234";
+  const [pendingUser, setPendingUser] = useState(null);
 
   const handleLogin = (event) => {
     event.preventDefault();
@@ -27,16 +28,14 @@ export default function LoginPage() {
     setError("");
     setSuccessMessage("");
 
-    // Current hard-coded administrator credentials
-    if (username === "admin" && password === "Admin123") {
+    const account = Object.values(DEMO_ACCOUNTS).find(
+      (demo) => demo.username === username.trim() && demo.password === password
+    );
 
-      // Move to the 2FA step
+    if (account) {
+      setPendingUser(account);
       setLoginStep("verification");
-
-      setSuccessMessage(
-        `A four-digit security code was sent to ${DEMO_EMAIL}.`
-      );
-
+      setSuccessMessage(`A four-digit security code was sent to ${account.email}.`);
     } else {
       setError("Invalid username or password.");
     }
@@ -48,8 +47,10 @@ export default function LoginPage() {
     setError("");
     setSuccessMessage("");
 
-    if (securityCode === DEMO_CODE) {
-      router.push("/admin");
+    if (securityCode === DEMO_CODE && pendingUser) {
+      setAuth(pendingUser);
+      const destination = pendingUser.role === "admin" ? "/admin" : pendingUser.role === "staff" ? "/staff" : "/caretaker";
+      router.push(destination);
     } else {
       setError("Invalid security code. Please try again.");
     }
@@ -263,6 +264,9 @@ export default function LoginPage() {
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
                   <p className="font-semibold text-slate-800">
                     Demo Verification
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Staff: mlopez25 / Staff123 &nbsp; • &nbsp; Admin: admin / Admin123
                   </p>
 
                   <p className="mt-1">
