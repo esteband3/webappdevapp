@@ -43,13 +43,38 @@ export default function Attendance() {
     const c = children.find((ch) => ch.id === id);
     setSearchQuery(c ? `${c.firstName} ${c.lastName}` : "");
     setIsDropdownOpen(false);
+    setCaretaker("");
   };
 
   const clearSelection = () => {
     setChildId("");
     setSearchQuery("");
     setIsDropdownOpen(false);
+    setCaretaker("");
   };
+
+  const authorizedCaretakers = useMemo(() => {
+    if (!selected) return [];
+    const list = [];
+    if (selected.primaryCaretaker) {
+      const name = `${selected.primaryCaretaker.firstName} ${selected.primaryCaretaker.lastName}`.trim();
+      list.push({
+        name,
+        label: `${name} (Primary Caretaker)`
+      });
+    }
+    if (selected.otherCaretakers && selected.otherCaretakers.length > 0) {
+      selected.otherCaretakers.forEach((c) => {
+        const name = `${c.firstName} ${c.lastName}`.trim();
+        const rel = c.relationship ? ` (${c.relationship})` : " (Authorized)";
+        list.push({
+          name,
+          label: `${name}${rel}`
+        });
+      });
+    }
+    return list;
+  }, [selected]);
 
   const filteredChildren = children.filter((c) => {
     const term = searchQuery.toLowerCase().trim();
@@ -61,18 +86,8 @@ export default function Attendance() {
   const handleSubmit = (e) => {
     e.preventDefault();
     setMessage("");
-    if (!childId || !caretaker.trim()) {
-      setMessage("Please select a child and enter the authorized caretaker's full name.");
-      return;
-    }
-    const entered = caretaker.trim().toLowerCase();
-    const authorized = [
-      `${selected.primaryCaretaker.firstName} ${selected.primaryCaretaker.lastName}`,
-      ...selected.otherCaretakers.map((c) => `${c.firstName} ${c.lastName}`)
-    ].map((n) => n.toLowerCase());
-
-    if (!authorized.includes(entered)) {
-      setMessage("The caretaker entered is not listed as an authorized caretaker for this child.");
+    if (!childId || !caretaker) {
+      setMessage("Please select a child and choose an authorized caretaker.");
       return;
     }
 
@@ -80,7 +95,7 @@ export default function Attendance() {
       childId,
       childName: `${selected.firstName} ${selected.lastName}`,
       action,
-      caretaker: caretaker.trim()
+      caretaker: caretaker
     });
 
     setRecords(getAttendance());
@@ -229,19 +244,30 @@ export default function Attendance() {
               <label className="mb-2 block text-sm font-semibold text-slate-800">
                 Authorized Caretaker
               </label>
-              <input
+              <select
                 value={caretaker}
                 onChange={(e) => setCaretaker(e.target.value)}
-                placeholder="First and last name"
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                disabled={!selected}
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                 required
-                pattern="[A-Za-z .'-]{2,}"
-                title="Enter a caretaker name."
-              />
+              >
+                <option value="">
+                  {!selected
+                    ? "Select a child first..."
+                    : authorizedCaretakers.length === 0
+                    ? "No authorized caretakers found"
+                    : "Select authorized caretaker..."}
+                </option>
+                {authorizedCaretakers.map((c, idx) => (
+                  <option key={idx} value={c.name}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <p className="text-xs text-slate-500">
-              For the front-end demo, the entered name is checked against the child's stored authorized caretakers.
+              Select from the pre-approved list of authorized caretakers for the selected child.
             </p>
 
             <button className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800">
