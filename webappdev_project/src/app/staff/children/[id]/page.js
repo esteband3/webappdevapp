@@ -134,9 +134,16 @@ export default function ChildProfile() {
           {child.otherCaretakers && child.otherCaretakers.length ? (
             <ul className="mt-3 space-y-2">
               {child.otherCaretakers.map((c, i) => (
-                <li key={i} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-slate-800">
-                  <span className="font-medium">{c.firstName} {c.lastName}</span>
-                  <span className="rounded-md bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                <li key={i} className="flex flex-col gap-1 rounded-xl bg-slate-50 p-3.5 text-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <span className="font-semibold text-slate-900">{c.firstName} {c.lastName}</span>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
+                      {c.email && <span>Email: {c.email}</span>}
+                      {c.address && <span>Address: {c.address}</span>}
+                      {c.phone && <span>Phone: {c.phone}</span>}
+                    </div>
+                  </div>
+                  <span className="self-start sm:self-auto rounded-md bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600">
                     {c.relationship || "Authorized"}
                   </span>
                 </li>

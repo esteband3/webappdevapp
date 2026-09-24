@@ -72,7 +72,16 @@ export function authenticate(username, password) {
 export function changePassword(username, newPassword) {
   const credentials = readCredentials();
   const index = credentials.findIndex((c) => c.username.toLowerCase() === username.toLowerCase());
-  if (index === -1) return false;
+  if (index === -1) {
+    credentials.push({
+      username: username,
+      password: newPassword,
+      role: "caretaker",
+      mustChangePassword: false,
+    });
+    saveCredentials(credentials);
+    return true;
+  }
   credentials[index] = { ...credentials[index], password: newPassword, mustChangePassword: false };
   saveCredentials(credentials);
   return true;
