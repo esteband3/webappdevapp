@@ -217,22 +217,11 @@ export function removeSecondaryCaretakerFromAll(identifier) {
 
 export function removeSecondaryCaretaker(childId, index) {
   const children = getChildren();
-  let removedRecord = null;
-  let childName = "";
-
   const updated = children.map((child) => {
     if (child.id !== childId) return child;
     const existing = child.otherCaretakers || [];
-    if (index >= 0 && index < existing.length) {
-      removedRecord = existing[index];
-      childName = `${child.firstName} ${child.lastName}`;
-    }
     return { ...child, otherCaretakers: existing.filter((_, i) => i !== index) };
   });
-
-  if (removedRecord) {
-    archiveSecondaryRecord(removedRecord, childName);
-  }
 
   saveChildren(updated);
   return updated.find((c) => c.id === childId);

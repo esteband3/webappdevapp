@@ -1289,10 +1289,13 @@ export default function CaretakerHome() {
             </div>
             <p className="mt-4 text-sm text-slate-700 font-medium">
               Are you sure you want to remove{" "}
-              <strong className="text-slate-900">{secondaryToRemove.person?.firstName} {secondaryToRemove.person?.lastName}</strong>?
+              <strong className="text-slate-900">{secondaryToRemove.person?.firstName} {secondaryToRemove.person?.lastName}</strong>
+              {secondaryToRemove.isFromAll ? "" : ` for ${selectedChild?.firstName || "this child"}`}?
             </p>
             <p className="mt-2 text-xs text-slate-500">
-              This caretaker will be removed from authorization and archived. You can restore them anytime from your Caretaker Profile.
+              {secondaryToRemove.isFromAll
+                ? "This caretaker will be removed from authorization for all children and archived. You can restore them anytime from your Caretaker Profile."
+                : `This caretaker will be removed from authorization for ${selectedChild?.firstName || "this child"}, but will remain authorized for any other assigned children and will not be archived.`}
             </p>
             <div className="mt-6 flex justify-end gap-3 border-t pt-4">
               <button
@@ -1309,7 +1312,7 @@ export default function CaretakerHome() {
                     removeSecondaryCaretaker(secondaryToRemove.childId, secondaryToRemove.index);
                     refresh();
                     setSelectedChild(getChildrenForCaretaker(auth).find((c) => c?.id === selectedChild?.id) || null);
-                    setMessage("Secondary caretaker removed and archived successfully.");
+                    setMessage(`Secondary caretaker removed from ${selectedChild?.firstName || "child"}'s authorized list.`);
                   }
                   setSecondaryToRemove(null);
                 }}
