@@ -1,6 +1,6 @@
 "use client";
 
-import { getChildren, saveChildren, getChildRequests, saveChildRequests, getAttendance, getPayments, updatePaymentFromCaretaker } from "./staffStorage";
+import { getChildren, saveChildren, getChildRequests, saveChildRequests, getAttendance, getPayments, savePayments, updatePaymentFromCaretaker } from "./staffStorage";
 
 export function getChildrenForCaretaker(caretaker) {
   if (!caretaker) return [];
@@ -251,4 +251,22 @@ export function getPaymentsForChild(childId) {
 
 export function makePayment(paymentId, amount) {
   return updatePaymentFromCaretaker(paymentId, amount);
+}
+
+export function createDirectPayment(child, caretaker, amount) {
+  const today = new Date().toISOString().split("T")[0];
+  const paid = Number(amount);
+  const record = {
+    id: `pay_${Date.now()}`,
+    childId: child.id,
+    childName: `${child.firstName} ${child.lastName}`,
+    primaryCaretaker: `${caretaker.firstName} ${caretaker.lastName}`,
+    dueOn: today,
+    amountDue: paid,
+    paidOn: today,
+    amountPaid: paid,
+    balance: 0,
+  };
+  savePayments([record, ...getPayments()]);
+  return record;
 }

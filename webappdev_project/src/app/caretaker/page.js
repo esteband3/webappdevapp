@@ -20,14 +20,10 @@ import {
   getAttendanceForChild,
   getPaymentsForChild,
   makePayment,
+  createDirectPayment,
 } from "../../utils/caretakerStorage";
 
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
-
-const formatCardNumber = (value) => {
-  const digits = value.replace(/\D/g, "").slice(0, 16);
-  return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-};
 
 export default function CaretakerHome() {
   const router = useRouter();
@@ -48,6 +44,7 @@ export default function CaretakerHome() {
   const [paymentAmount, setPaymentAmount] = useState("");
   const [card, setCard] = useState({ name: "", number: "", expiration: "", security: "" });
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentError, setPaymentError] = useState("");
   const [showAddSecondary, setShowAddSecondary] = useState(false);
   const [profileSecondaryChildIds, setProfileSecondaryChildIds] = useState([]);
   const [archivedSecondaryList, setArchivedSecondaryList] = useState([]);
@@ -266,6 +263,7 @@ export default function CaretakerHome() {
     setMessage("");
     setError("");
     setPaymentMessage("");
+    setPaymentError("");
   };
 
   const submitAddChild = (event) => {
@@ -310,24 +308,35 @@ export default function CaretakerHome() {
   const submitPayment = (event) => {
     event.preventDefault();
     setPaymentMessage("");
-    const payment = getPaymentsForChild(selectedChild?.id).find((p) => p?.id === paymentId);
+    setPaymentError("");
     const amount = Number(paymentAmount);
     const digits = card.number.replace(/\D/g, "");
+
     if (
-      !payment ||
       !amount ||
       amount <= 0 ||
-      amount > Number(payment.balance) ||
       !card.name ||
       digits.length !== 16 ||
       !/^\d{2}\/\d{2}$/.test(card.expiration) ||
       card.security.replace(/\D/g, "").length !== 3
     ) {
-      setPaymentMessage("Please enter valid payment and credit card information. The card number must contain 16 digits.");
+      setPaymentError("Please enter valid payment and credit card information. The card number must contain 16 digits.");
       return;
     }
-    makePayment(paymentId, amount);
-    setPaymentMessage("Payment submitted successfully. The payment record has been updated.");
+
+    if (paymentId) {
+      const payment = getPaymentsForChild(selectedChild?.id).find((p) => p?.id === paymentId);
+      if (!payment || amount > Number(payment.balance)) {
+        setPaymentError("Payment amount cannot exceed the selected payment balance.");
+        return;
+      }
+      makePayment(paymentId, amount);
+    } else {
+      createDirectPayment(selectedChild, auth, amount);
+    }
+
+    refresh();
+    setPaymentMessage("Payment submitted successfully and recorded in Payment History.");
     setPaymentId("");
     setPaymentAmount("");
     setCard({ name: "", number: "", expiration: "", security: "" });
@@ -1157,9 +1166,21 @@ export default function CaretakerHome() {
             </button>
             <h2 className="text-2xl font-bold">Make a Payment</h2>
             <p className="mt-1 text-sm text-slate-500">Payments are available only for children for whom you are the primary caretaker.</p>
+            {paymentError && (
+              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
+                {paymentError}
+              </div>
+            )}
             {paymentMessage && (
-              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-                {paymentMessage}
+              <div className="mt-5 flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
+                <span>{paymentMessage}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("payments")}
+                  className="shrink-0 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  View Payment History →
+                </button>
               </div>
             )}
             <form onSubmit={submitPayment} className="mt-6 space-y-5">
@@ -1207,15 +1228,15 @@ export default function CaretakerHome() {
                     className="w-full rounded-xl border px-4 py-3"
                   />
                   <input
-                    placeholder="Card Number (XXXX XXXX XXXX XXXX)"
+                    placeholder="Card Number"
                     type="text"
                     inputMode="numeric"
-                    maxLength={19}
+                    maxLength={16}
                     value={card.number}
-                    onChange={(e) => setCard({ ...card, number: formatCardNumber(e.target.value) })}
+                    onChange={(e) => setCard({ ...card, number: e.target.value.replace(/\D/g, "") })}
                     style={{ WebkitTextSecurity: "disc" }}
                     required
-                    className="w-full rounded-xl border px-4 py-3 font-mono tracking-widest"
+                    className="w-full rounded-xl border px-4 py-3 font-mono"
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <input
