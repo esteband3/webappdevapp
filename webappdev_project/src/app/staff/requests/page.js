@@ -11,6 +11,7 @@ export default function Requests() {
   const [requests, setRequests] = useState([]);
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(null);
+  const [selectedRequest, setSelectedRequest] = useState(null);
 
   // Search state for Add and Remove requests
   const [addSearchTerm, setAddSearchTerm] = useState("");
@@ -162,11 +163,11 @@ export default function Requests() {
               {currentAddRequests.map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
-                  <div className="flex flex-col gap-4">
-                    <div>
-                      <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
                         <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                           ADD CHILD
                         </span>
@@ -177,25 +178,15 @@ export default function Requests() {
                       <h3 className="mt-3 text-lg font-bold text-slate-900">
                         {r.firstName} {r.lastName}
                       </h3>
-                      <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
-                        <p>
-                          <b>Date of birth:</b> {r.dob}
-                        </p>
-                        <p>
-                          <b>Primary caretaker:</b> {r.primaryFirstName}{" "}
-                          {r.primaryLastName}
-                        </p>
-                        <p>
-                          <b>Email:</b> {r.primaryEmail}
-                        </p>
-                        <p>
-                          <b>Other caretakers:</b>{" "}
-                          {r.otherCaretakers?.length || 0}
-                        </p>
-                      </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                      <button
+                        onClick={() => setSelectedRequest(r)}
+                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        View Profile
+                      </button>
                       {confirm === r.id ? (
                         <>
                           <span className="self-center text-xs font-semibold text-red-600">
@@ -218,7 +209,7 @@ export default function Requests() {
                         <>
                           <button
                             onClick={() => setConfirm(r.id)}
-                            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+                            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
                           >
                             Approve
                           </button>
@@ -322,11 +313,11 @@ export default function Requests() {
               {currentRemoveRequests.map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
-                  <div className="flex flex-col gap-4">
-                    <div>
-                      <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
                         <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">
                           REMOVE CHILD
                         </span>
@@ -337,52 +328,30 @@ export default function Requests() {
                       <h3 className="mt-3 text-lg font-bold text-slate-900">
                         {r.firstName} {r.lastName}
                       </h3>
-                      <div className="mt-3 text-sm text-slate-600">
-                        <p>
-                          <b>Primary caretaker:</b> {r.primaryFirstName}{" "}
-                          {r.primaryLastName}
-                        </p>
-                        <p className="mt-1">
-                          <b>Reason:</b> {r.reason}
-                        </p>
-                      </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                      {confirm === r.id ? (
-                        <>
-                          <span className="self-center text-xs font-semibold text-red-600">
-                            Are you sure?
-                          </span>
-                          <button
-                            onClick={() => action("approveRemove", r.id)}
-                            className="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white"
-                          >
-                            Yes
-                          </button>
-                          <button
-                            onClick={() => setConfirm(null)}
-                            className="rounded-lg bg-slate-200 px-3 py-2 text-xs font-semibold"
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => setConfirm(r.id)}
-                            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => action("reject", r.id)}
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      )}
+                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                      <button
+                        onClick={() => setSelectedRequest(r)}
+                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        View Profile
+                      </button>
+                      <button
+                        onClick={() => {
+                          const confirmed = window.confirm(`Are you sure you want to remove ${r.firstName} ${r.lastName}? The child record will be archived after approval.`);
+                          if (confirmed) action("approveRemove", r.id);
+                        }}
+                        className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => action("reject", r.id)}
+                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+                      >
+                        Reject
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -436,6 +405,70 @@ export default function Requests() {
           )}
         </div>
       </div>
+      {selectedRequest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setSelectedRequest(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-slate-200 p-6">
+              <div>
+                <p className={`text-xs font-bold ${
+                  selectedRequest.type === "ADD"
+                    ? "text-emerald-700"
+                    : "text-red-700"
+                }`}>
+                  {selectedRequest.type === "ADD" ? "ADD CHILD REQUEST" : "REMOVE CHILD REQUEST"}
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                  {selectedRequest.firstName} {selectedRequest.lastName}
+                </h2>
+              </div>
+              <button
+                onClick={() => setSelectedRequest(null)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close profile"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div className="grid gap-4 p-6 text-sm sm:grid-cols-2">
+              {selectedRequest.type === "ADD" ? (
+                <>
+                  <div><p className="text-xs font-semibold uppercase text-slate-400">Date of Birth</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.dob}</p></div>
+                  <div><p className="text-xs font-semibold uppercase text-slate-400">Submitted</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.submittedAt}</p></div>
+                  <div><p className="text-xs font-semibold uppercase text-slate-400">Primary Caretaker</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.primaryFirstName} {selectedRequest.primaryLastName}</p></div>
+                  <div><p className="text-xs font-semibold uppercase text-slate-400">Caretaker Email</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.primaryEmail}</p></div>
+                  <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Other Caretakers</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.otherCaretakers?.length ? selectedRequest.otherCaretakers.map((c) => `${c.firstName} ${c.lastName}${c.relationship ? ` (${c.relationship})` : ""}`).join(", ") : "None"}</p></div>
+                  {selectedRequest.notes && <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Notes</p><p className="mt-1 text-slate-700">{selectedRequest.notes}</p></div>}
+                </>
+              ) : (
+                <>
+                  <div><p className="text-xs font-semibold uppercase text-slate-400">Submitted</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.submittedAt}</p></div>
+                  <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Primary Caretaker</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.primaryFirstName} {selectedRequest.primaryLastName}</p></div>
+                  <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Reason for Removal</p><p className="mt-1 text-slate-700">{selectedRequest.reason || "No reason provided."}</p></div>
+                </>
+              )}
+            </div>
+
+            <div className="flex justify-end border-t border-slate-200 p-4">
+              <button
+                onClick={() => setSelectedRequest(null)}
+                className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }

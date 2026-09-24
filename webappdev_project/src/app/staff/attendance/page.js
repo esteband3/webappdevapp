@@ -354,47 +354,52 @@ export default function Attendance() {
             </svg>
           </span>
         </div>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="py-3 px-3">Date</th>
-                <th className="py-3 px-3">Child</th>
-                <th className="py-3 px-3">Activity</th>
-                <th className="py-3 px-3">Time</th>
-                <th className="py-3 px-3">Caretaker</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {childRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/50">
-                  <td className="py-3 px-3 text-slate-600">{r.date}</td>
-                  <td className="py-3 px-3 font-semibold text-slate-800">{r.childName}</td>
-                  <td className="py-3 px-3">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                        r.action === "Drop-off"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-blue-100 text-blue-800"
-                      }`}
-                    >
-                      {r.action}
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-slate-600">{r.time}</td>
-                  <td className="py-3 px-3 text-slate-600">{r.caretaker}</td>
-                </tr>
-              ))}
-              {!childRecords.length && (
-                <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-500">
-                    No records found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {childSearch.trim() ? (
+          <div className="mt-4 overflow-x-auto">
+            {childRecords.length > 0 ? (
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="py-3 px-3">Date</th>
+                    <th className="py-3 px-3">Child</th>
+                    <th className="py-3 px-3">Activity</th>
+                    <th className="py-3 px-3">Time</th>
+                    <th className="py-3 px-3">Caretaker</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {childRecords.map((r) => (
+                    <tr key={r.id} className="hover:bg-slate-50/50">
+                      <td className="py-3 px-3 text-slate-600">{r.date}</td>
+                      <td className="py-3 px-3 font-semibold text-slate-800">{r.childName}</td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            r.action === "Drop-off"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-blue-100 text-blue-800"
+                          }`}
+                        >
+                          {r.action}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600">{r.time}</td>
+                      <td className="py-3 px-3 text-slate-600">{r.caretaker}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                No attendance records found for "{childSearch}".
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+            Start typing a child's name to view their attendance history.
+          </div>
+        )}
       </section>
     </main>
   );

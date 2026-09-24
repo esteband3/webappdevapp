@@ -4,6 +4,7 @@ const CHILDREN_KEY = "smart_children_children_v1";
 const ATTENDANCE_KEY = "smart_children_attendance_v1";
 const PAYMENTS_KEY = "smart_children_payments_v1";
 const CHILD_REQUESTS_KEY = "smart_children_child_requests_v2";
+const ARCHIVED_CHILDREN_KEY = "smart_children_archived_children_v1";
 
 const INITIAL_CHILDREN = [
   { id: "child_1", firstName: "Emma", lastName: "Johnson", dob: "2022-04-18", primaryCaretaker: { firstName: "John", lastName: "Smith" }, otherCaretakers: [{ firstName: "Linda", lastName: "Smith", relationship: "Grandmother" }] },
@@ -51,7 +52,10 @@ function read(key, fallback) {
 }
 function write(key, value) { if (typeof window !== "undefined") localStorage.setItem(key, JSON.stringify(value)); }
 
-export const getChildren = () => read(CHILDREN_KEY, INITIAL_CHILDREN);
+export const getChildren = () => {
+  const children = read(CHILDREN_KEY, INITIAL_CHILDREN);
+  return Array.isArray(children) ? children.filter(Boolean) : INITIAL_CHILDREN;
+};
 export const saveChildren = (v) => write(CHILDREN_KEY, v);
 export const getAttendance = () => read(ATTENDANCE_KEY, INITIAL_ATTENDANCE);
 export const saveAttendance = (v) => write(ATTENDANCE_KEY, v);
@@ -59,6 +63,8 @@ export const getPayments = () => read(PAYMENTS_KEY, INITIAL_PAYMENTS);
 export const savePayments = (v) => write(PAYMENTS_KEY, v);
 export const getChildRequests = () => read(CHILD_REQUESTS_KEY, INITIAL_REQUESTS);
 export const saveChildRequests = (v) => write(CHILD_REQUESTS_KEY, v);
+export const getArchivedChildren = () => read(ARCHIVED_CHILDREN_KEY, []);
+export const saveArchivedChildren = (v) => write(ARCHIVED_CHILDREN_KEY, v);
 
 export function approveAddChild(id) {
   const requests = getChildRequests(); const request = requests.find(r => r.id === id); if (!request) return null;
@@ -68,7 +74,14 @@ export function approveAddChild(id) {
 }
 export function approveRemoveChild(id) {
   const requests = getChildRequests(); const request = requests.find(r => r.id === id); if (!request) return null;
-  saveChildren(getChildren().filter(c => c.id !== request.childId)); saveChildRequests(requests.filter(r => r.id !== id)); return request;
+  const children = getChildren();
+  const target = children.find((c) => c.id === request.childId);
+  if (target) {
+    saveChildren(children.filter((c) => c.id !== request.childId));
+    saveArchivedChildren([{ ...target, archivedAt: new Date().toISOString().split("T")[0], status: "Archived" }, ...getArchivedChildren()]);
+  }
+  saveChildRequests(requests.filter(r => r.id !== id));
+  return request;
 }
 export function rejectChildRequest(id) { const requests = getChildRequests(); const r = requests.find(x => x.id === id); saveChildRequests(requests.filter(x => x.id !== id)); return r; }
 export function recordAttendance({ childId, childName, action, caretaker }) {
@@ -77,11 +90,40 @@ export function recordAttendance({ childId, childName, action, caretaker }) {
   const records = getAttendance(); saveAttendance([record, ...records]); return record;
 }
 export function addPayment(data) {
-  const amountDue = Number(data.amountDue); const amountPaid = Number(data.amountPaid || 0);
-  const record = { ...data, id: `pay_${Date.now()}`, amountDue, amountPaid, balance: Math.max(amountDue - amountPaid, 0) };
-  savePayments([record, ...getPayments()]); return record;
+  const amountDue = Number(data.amountDue);
+  const record = {
+    id: `pay_${Date.now()}`,
+    childId: data.childId,
+    childName: data.childName,
+    primaryCaretaker: data.primaryCaretaker,
+    dueOn: data.dueOn,
+    amountDue,
+    paidOn: "",
+    amountPaid: 0,
+    balance: amountDue,
+  };
+  savePayments([record, ...getPayments()]);
+  return record;
 }
+
+// Staff may create payment records, but payment completion is performed by the caretaker.
+export function updatePaymentFromCaretaker(id, amountPaid, paidOn = new Date().toISOString().split("T")[0]) {
+  const payments = getPayments();
+  const target = payments.find((p) => p.id === id);
+  if (!target) return null;
+  const paid = Number(amountPaid);
+  if (!Number.isFinite(paid) || paid <= 0 || paid > Number(target.balance)) return null;
+  const updated = payments.map((p) => p.id === id ? {
+    ...p,
+    amountPaid: Number(p.amountPaid || 0) + paid,
+    paidOn,
+    balance: Math.max(Number(p.amountDue) - (Number(p.amountPaid || 0) + paid), 0),
+  } : p);
+  savePayments(updated);
+  return updated.find((p) => p.id === id);
+}
+
 export function updatePayment(id, data) {
-  const payments = getPayments(); const updated = payments.map(p => p.id === id ? { ...p, ...data, amountDue: Number(data.amountDue), amountPaid: Number(data.amountPaid), balance: Math.max(Number(data.amountDue) - Number(data.amountPaid), 0) } : p);
-  savePayments(updated); return updated.find(p => p.id === id);
+  // Kept for compatibility with older screens; staff should not use this to edit payment records.
+  return getPayments().find((p) => p.id === id) || null;
 }
