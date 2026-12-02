@@ -1,6 +1,7 @@
 "use client";
 
 import { getChildren, saveChildren, getChildRequests, saveChildRequests, getAttendance, getPayments, savePayments, updatePaymentFromCaretaker } from "./staffStorage";
+import { getStoredUsers } from "./userStorage";
 
 export function getChildrenForCaretaker(caretaker) {
   if (!caretaker) return [];
@@ -11,6 +12,54 @@ export function getChildrenForCaretaker(caretaker) {
     child.primaryCaretaker?.firstName?.toLowerCase() === first &&
     child.primaryCaretaker?.lastName?.toLowerCase() === last
   );
+}
+
+export function getChildForCaretaker(caretaker, childId) {
+  return getChildrenForCaretaker(caretaker).find((child) => child.id === childId) || null;
+}
+
+export function getCaretakerProfile(auth) {
+  if (!auth) return null;
+  const found = getStoredUsers().find(
+    (u) =>
+      u.username?.toLowerCase() === auth.username?.toLowerCase() ||
+      u.email?.toLowerCase() === auth.email?.toLowerCase()
+  );
+  return found || auth;
+}
+
+// One entry per secondary caretaker, with every child they are authorized for.
+export function groupSecondaryCaretakers(children) {
+  const map = new Map();
+  children.forEach((child) => {
+    (child.otherCaretakers || []).forEach((c) => {
+      const key = c.email ? c.email.trim().toLowerCase() : `${c.firstName} ${c.lastName}`.trim().toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { ...c, authorizedChildIds: [], authorizedChildren: [] });
+      }
+      const entry = map.get(key);
+      if (!entry.authorizedChildIds.includes(child.id)) {
+        entry.authorizedChildIds.push(child.id);
+        entry.authorizedChildren.push({ id: child.id, name: `${child.firstName} ${child.lastName}` });
+      }
+    });
+  });
+  return Array.from(map.values());
+}
+
+// Matches by email or full name, the same way syncSecondaryCaretakerAuthorization does.
+export function getAuthorizedChildIds(children, person) {
+  const email = person.email?.toLowerCase();
+  const name = `${person.firstName} ${person.lastName}`.toLowerCase();
+  return children
+    .filter((child) =>
+      (child.otherCaretakers || []).some(
+        (c) =>
+          (email && c.email?.toLowerCase() === email) ||
+          `${c.firstName} ${c.lastName}`.toLowerCase() === name
+      )
+    )
+    .map((child) => child.id);
 }
 
 export function submitChildAddRequest(data) {
@@ -47,6 +96,47 @@ export function submitChildRemoveRequest(child, reason) {
   };
   saveChildRequests([request, ...requests]);
   return request;
+}
+
+export function validateEmail(email) {
+  if (!email) return false;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email.trim());
+}
+
+export function validatePhone(phone) {
+  if (!phone) return false;
+  const phoneRegex = /^[0-9()+\-\s.]+$/;
+  const cleanPhone = phone.replace(/\D/g, "");
+  return phoneRegex.test(phone.trim()) && cleanPhone.length >= 7 && cleanPhone.length <= 15;
+}
+
+export function validateSecondaryCaretaker(caretaker) {
+  if (!caretaker) return "Missing caretaker information.";
+  const address = (caretaker.address || caretaker.street || "").trim();
+  const city = (caretaker.city || "").trim();
+  const state = (caretaker.state || "").trim();
+  const zipCode = (caretaker.zipCode || "").trim();
+
+  if (
+    !caretaker.firstName?.trim() ||
+    !caretaker.lastName?.trim() ||
+    !caretaker.email?.trim() ||
+    !caretaker.phone?.trim() ||
+    !address ||
+    !city ||
+    !state ||
+    !zipCode
+  ) {
+    return "Please fill out all required fields (First Name, Last Name, Email Address, Phone Number, Address, City, State, and Zip Code).";
+  }
+  if (!validateEmail(caretaker.email)) {
+    return "Please enter a valid email address (e.g., user@example.com).";
+  }
+  if (!validatePhone(caretaker.phone)) {
+    return "Please enter a valid phone number (must contain 7 to 15 digits).";
+  }
+  return null;
 }
 
 export function addSecondaryCaretaker(childId, caretaker) {
@@ -156,6 +246,10 @@ export function restoreArchivedSecondaryCaretaker(archivedId, targetChildIds) {
     relationship: target.relationship,
     email: target.email,
     phone: target.phone,
+    street: target.street,
+    city: target.city,
+    state: target.state,
+    zipCode: target.zipCode,
     address: target.address,
   };
 
@@ -200,6 +294,10 @@ export function removeSecondaryCaretakerFromAll(identifier) {
       relationship: primaryRecord.relationship,
       email: primaryRecord.email,
       phone: primaryRecord.phone,
+      street: primaryRecord.street,
+      city: primaryRecord.city,
+      state: primaryRecord.state,
+      zipCode: primaryRecord.zipCode,
       address: primaryRecord.address,
       authorizedChildIds: recordsToArchive.map((r) => r.childId),
       childName: authorizedChildNames,

@@ -139,7 +139,11 @@ export default function ChildProfile() {
                     <span className="font-semibold text-slate-900">{c.firstName} {c.lastName}</span>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
                       {c.email && <span>Email: {c.email}</span>}
-                      {c.address && <span>Address: {c.address}</span>}
+                      {(c.address || c.street || c.city) && (
+                        <span>
+                          Address: {[c.address || c.street, [c.city, c.state].filter(Boolean).join(", ") + (c.zipCode ? ` ${c.zipCode}` : "")].filter(Boolean).join(", ")}
+                        </span>
+                      )}
                       {c.phone && <span>Phone: {c.phone}</span>}
                     </div>
                   </div>
