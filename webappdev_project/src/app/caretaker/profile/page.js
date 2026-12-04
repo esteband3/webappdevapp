@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import AddSecondaryCaretakerForm from "../../../components/caretaker/AddSecondaryCaretakerForm";
-import ChangePasswordForm from "../../../components/caretaker/ChangePasswordForm";
+import ChangePasswordForm from "../../../components/ChangePasswordForm";
 import EditSecondaryCaretakerModal from "../../../components/caretaker/EditSecondaryCaretakerModal";
 import RemoveSecondaryCaretakerModal from "../../../components/caretaker/RemoveSecondaryCaretakerModal";
 import StatusMessage from "../../../components/caretaker/StatusMessage";
@@ -114,7 +114,6 @@ export default function CaretakerProfile() {
 
           {showChangePassword && (
             <ChangePasswordForm
-              username={auth.username}
               onCancel={() => setShowChangePassword(false)}
               onSaved={handlePasswordSaved}
             />

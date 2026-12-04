@@ -140,18 +140,6 @@ export function addUser(userData) {
   const updatedList = [newUser, ...currentUsers];
   saveUsers(updatedList);
 
-  // Frontend demo credential. The password is generated for the new account
-  // and the user is forced to change it after the first successful login.
-  const temporaryPassword = `${newUser.firstName.charAt(0).toUpperCase()}${newUser.lastName.charAt(0).toUpperCase()}${Date.now().toString().slice(-4)}Aa`;
-  try {
-    // Avoid a top-level circular dependency between authStorage and userStorage.
-    import("./authStorage").then(({ registerCredentials }) => {
-      registerCredentials(newUser, temporaryPassword);
-    });
-  } catch {
-    // The active directory record is still created for the frontend demo.
-  }
-
   return newUser;
 }
 

@@ -2,21 +2,12 @@
 
 import { useState } from "react";
 import SecondaryCaretakerFields from "./SecondaryCaretakerFields";
-import { cleanSecondaryCaretaker } from "../../utils/caretakerFormat";
+import { cleanSecondaryCaretaker, EMPTY_SECONDARY_CARETAKER } from "../../utils/caretakerFormat";
 import { addSecondaryCaretakerForChildren, validateSecondaryCaretaker } from "../../utils/caretakerStorage";
 
 export default function AddSecondaryCaretakerForm({ childOptions, onCancel, onSaved }) {
   const [form, setForm] = useState(() => ({
-    firstName: "",
-    lastName: "",
-    relationship: "",
-    email: "",
-    phone: "",
-    address: "",
-    street: "",
-    city: "",
-    state: "",
-    zipCode: "",
+    ...EMPTY_SECONDARY_CARETAKER,
     authorizedChildIds: childOptions.map((c) => c.id),
   }));
   const [error, setError] = useState("");

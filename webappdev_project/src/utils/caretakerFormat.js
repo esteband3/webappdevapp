@@ -10,6 +10,19 @@ export const formatSecondaryAddress = (person) => {
   return street || cityStateZip.trim() || "";
 };
 
+export const EMPTY_SECONDARY_CARETAKER = {
+  firstName: "",
+  lastName: "",
+  relationship: "",
+  email: "",
+  phone: "",
+  address: "",
+  street: "",
+  city: "",
+  state: "",
+  zipCode: "",
+};
+
 // Trims the form values and keeps only the fields stored on a secondary caretaker.
 export const cleanSecondaryCaretaker = (form) => ({
   firstName: form.firstName.trim(),

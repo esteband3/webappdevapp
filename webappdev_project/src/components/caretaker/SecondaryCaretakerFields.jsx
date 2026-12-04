@@ -1,36 +1,39 @@
-// Inputs shared by the add form and the edit modal.
+// Inputs shared by the add form, the edit modal and the child request form.
+// Leave out `childOptions` to hide the authorized children choices.
 // `stacked` gives relationship and email a full row each.
 export default function SecondaryCaretakerFields({ form, setForm, childOptions, stacked = false }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2">
-        <label className="mb-2 block text-xs font-semibold text-slate-700">Authorized Children (select all that apply) *</label>
-        <div className="flex flex-wrap gap-2.5 rounded-xl border border-slate-300 bg-white p-3">
-          {childOptions.map((c) => {
-            const checked = form.authorizedChildIds.includes(c.id);
-            return (
-              <label
-                key={c.id}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer transition ${checked ? "border-red-600 bg-red-50 text-red-700" : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(e) => {
-                    const next = e.target.checked
-                      ? [...form.authorizedChildIds, c.id]
-                      : form.authorizedChildIds.filter((id) => id !== c.id);
-                    setForm({ ...form, authorizedChildIds: next });
-                  }}
-                  className="h-4 w-4 rounded text-red-600 focus:ring-red-500"
-                />
-                <span>{c.firstName} {c.lastName}</span>
-              </label>
-            );
-          })}
+      {childOptions && (
+        <div className="sm:col-span-2">
+          <label className="mb-2 block text-xs font-semibold text-slate-700">Authorized Children (select all that apply) *</label>
+          <div className="flex flex-wrap gap-2.5 rounded-xl border border-slate-300 bg-white p-3">
+            {childOptions.map((c) => {
+              const checked = form.authorizedChildIds.includes(c.id);
+              return (
+                <label
+                  key={c.id}
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer transition ${checked ? "border-red-600 bg-red-50 text-red-700" : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                        ? [...form.authorizedChildIds, c.id]
+                        : form.authorizedChildIds.filter((id) => id !== c.id);
+                      setForm({ ...form, authorizedChildIds: next });
+                    }}
+                    className="h-4 w-4 rounded text-red-600 focus:ring-red-500"
+                  />
+                  <span>{c.firstName} {c.lastName}</span>
+                </label>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <div>
         <label className="mb-1 block text-xs font-semibold text-slate-700">First Name *</label>

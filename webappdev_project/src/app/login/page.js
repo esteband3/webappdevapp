@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { authenticate, setAuth } from "../../utils/authStorage";
+import { submitCode, submitPassword } from "../../actions/auth";
 
-const DEMO_CODE = "1234";
+const FAILED = { error: "Something went wrong. Please try again." };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,11 +13,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [securityCode, setSecurityCode] = useState("");
   const [loginStep, setLoginStep] = useState("login");
-  const [pendingUser, setPendingUser] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
     setError("");
     setSuccessMessage("");
@@ -27,36 +27,37 @@ export default function LoginPage() {
       return;
     }
 
-    const account = authenticate(username, password);
-    if (!account) {
-      setError("Invalid username or password.");
+    setBusy(true);
+    const result = await submitPassword(username, password).catch(() => FAILED);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
       return;
     }
 
-    setPendingUser(account);
+    setPassword("");
     setSecurityCode("");
     setLoginStep("verification");
-    setSuccessMessage(`A four-digit security code was sent to ${account.email}.`);
+    setSuccessMessage(
+      result.email
+        ? `A four-digit security code was sent to ${result.email}.`
+        : "Email is not set up yet, so the code was printed in the terminal running the app."
+    );
   };
 
-  const handleVerification = (event) => {
+  const handleVerification = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (securityCode !== DEMO_CODE || !pendingUser) {
-      setError("Invalid security code. Please try again.");
+    setBusy(true);
+    const result = await submitCode(securityCode).catch(() => FAILED);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
       return;
     }
 
-    setAuth(pendingUser);
-
-    if (pendingUser.mustChangePassword) {
-      router.push("/change-password");
-      return;
-    }
-
-    const destination = pendingUser.role === "admin" ? "/admin" : pendingUser.role === "staff" ? "/staff" : "/caretaker";
-    router.push(destination);
+    router.push(result.destination);
   };
 
   return (
@@ -86,7 +87,7 @@ export default function LoginPage() {
                   <label htmlFor="password" className="mb-2 block text-sm font-semibold text-slate-700">Password</label>
                   <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Enter your password" className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100" />
                 </div>
-                <button type="submit" className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white hover:bg-red-800 focus:ring-4 focus:ring-red-200">Continue</button>
+                <button type="submit" disabled={busy} className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white hover:bg-red-800 focus:ring-4 focus:ring-red-200 disabled:opacity-60">Continue</button>
               </form>
 
               <div className="mt-7 border-t border-slate-200 pt-6">
@@ -98,7 +99,7 @@ export default function LoginPage() {
             <>
               <div className="mb-7">
                 <h2 className="text-2xl text-center font-bold text-slate-900">Two-Factor Verification</h2>
-                <p className="mt-2 text-sm text-slate-500">Enter the four-digit security code sent to your email address.</p>
+                <p className="mt-2 text-sm text-slate-500">Enter your four-digit security code.</p>
               </div>
 
               {successMessage && <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{successMessage}</div>}
@@ -109,7 +110,7 @@ export default function LoginPage() {
                   <label htmlFor="securityCode" className="mb-2 block text-sm font-semibold text-slate-700">Security Code</label>
                   <input id="securityCode" type="text" inputMode="numeric" maxLength={4} value={securityCode} onChange={(e) => setSecurityCode(e.target.value.replace(/\D/g, ""))} required className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100" placeholder="0000" />
                 </div>
-                <button type="submit" className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white hover:bg-red-800">Verify & Continue</button>
+                <button type="submit" disabled={busy} className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white hover:bg-red-800 disabled:opacity-60">Verify & Continue</button>
               </form>
 
               <button type="button" onClick={() => { setLoginStep("login"); setError(""); setSuccessMessage(""); setSecurityCode(""); }} className="mt-5 w-full text-sm font-semibold text-slate-500 hover:text-slate-800">← Back to Login</button>

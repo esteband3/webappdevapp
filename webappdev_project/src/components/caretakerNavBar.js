@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { clearAuth } from "../utils/authStorage";
+import { usePathname } from "next/navigation";
+import LogoutButton from "./LogoutButton";
 
 const links = [
   ["Home", "/caretaker"],
@@ -13,7 +13,6 @@ const links = [
 
 export default function CaretakerNavBar() {
   const pathname = usePathname();
-  const router = useRouter();
 
   return (
     <nav className="bg-red-700 text-white shadow-md">
@@ -32,15 +31,7 @@ export default function CaretakerNavBar() {
               {label}
             </Link>
           ))}
-          <button
-            onClick={() => {
-              clearAuth();
-              router.push("/login");
-            }}
-            className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-red-800"
-          >
-            Log Out
-          </button>
+          <LogoutButton className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-red-800" />
         </div>
       </div>
     </nav>

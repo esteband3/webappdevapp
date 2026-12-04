@@ -6,6 +6,7 @@ import {
   getChildRequests,
   rejectChildRequest
 } from "../../../utils/staffStorage";
+import { formatSecondaryAddress } from "../../../utils/caretakerFormat";
 
 export default function Requests() {
   const [requests, setRequests] = useState([]);
@@ -445,7 +446,19 @@ export default function Requests() {
                   <div><p className="text-xs font-semibold uppercase text-slate-400">Submitted</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.submittedAt}</p></div>
                   <div><p className="text-xs font-semibold uppercase text-slate-400">Primary Caretaker</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.primaryFirstName} {selectedRequest.primaryLastName}</p></div>
                   <div><p className="text-xs font-semibold uppercase text-slate-400">Caretaker Email</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.primaryEmail}</p></div>
-                  <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Other Caretakers</p><p className="mt-1 font-medium text-slate-800">{selectedRequest.otherCaretakers?.length ? selectedRequest.otherCaretakers.map((c) => `${c.firstName} ${c.lastName}${c.relationship ? ` (${c.relationship})` : ""}`).join(", ") : "None"}</p></div>
+                  <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Other Caretakers</p>
+                    {selectedRequest.otherCaretakers?.length ? (
+                      <ul className="mt-1 max-h-60 space-y-2 overflow-y-auto">
+                        {selectedRequest.otherCaretakers.map((c, i) => (
+                          <li key={i} className="rounded-lg bg-slate-50 p-3">
+                            <p className="font-medium text-slate-800">{c.firstName} {c.lastName}{c.relationship ? ` (${c.relationship})` : ""}</p>
+                            <p className="text-xs text-slate-500">{[c.phone, c.email].filter(Boolean).join(" · ")}</p>
+                            <p className="text-xs text-slate-500">{formatSecondaryAddress(c)}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p className="mt-1 font-medium text-slate-800">None</p>}
+                  </div>
                   {selectedRequest.notes && <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase text-slate-400">Notes</p><p className="mt-1 text-slate-700">{selectedRequest.notes}</p></div>}
                 </>
               ) : (

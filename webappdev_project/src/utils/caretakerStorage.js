@@ -73,7 +73,7 @@ export function submitChildAddRequest(data) {
     primaryFirstName: data.primaryFirstName.trim(),
     primaryLastName: data.primaryLastName.trim(),
     primaryEmail: data.primaryEmail.trim(),
-    otherCaretakers: [],
+    otherCaretakers: data.otherCaretakers,
     submittedAt: new Date().toISOString().split("T")[0],
     notes: data.notes?.trim() || "",
   };
@@ -108,7 +108,48 @@ export function validatePhone(phone) {
   if (!phone) return false;
   const phoneRegex = /^[0-9()+\-\s.]+$/;
   const cleanPhone = phone.replace(/\D/g, "");
-  return phoneRegex.test(phone.trim()) && cleanPhone.length >= 7 && cleanPhone.length <= 15;
+  return phoneRegex.test(phone.trim()) && /^[1-9]\d{9}$/.test(cleanPhone);
+}
+
+export function validateName(name) {
+  return (name?.match(/\p{L}/gu) || []).length >= 2;
+}
+
+// Smart Children takes children from two years old until they turn six.
+export function validateChildDob(dob) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  if (!match) return "Please enter a valid date of birth.";
+  const [year, month, day] = match.slice(1).map(Number);
+  const today = new Date();
+  const hadBirthday = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
+  const age = today.getFullYear() - year - (hadBirthday ? 0 : 1);
+  return age >= 2 && age <= 5 ? null : "The child must be between two and five years old.";
+}
+
+// Checks the whole admission request. Returns an error message or null.
+export function validateChildAddRequest(data) {
+  if (!validateName(data.firstName) || !validateName(data.lastName)) {
+    return "The child's first and last name must each have at least two letters.";
+  }
+  const dobError = validateChildDob(data.dob);
+  if (dobError) return dobError;
+
+  const fullName = (first, last) => `${first} ${last}`.trim().toLowerCase();
+  const names = new Set([fullName(data.primaryFirstName, data.primaryLastName)]);
+  const emails = new Set([data.primaryEmail.trim().toLowerCase()]);
+  for (const [index, person] of data.otherCaretakers.entries()) {
+    const label = `Caretaker ${index + 1}: `;
+    const error = validateSecondaryCaretaker(person);
+    if (error) return label + error;
+    const name = fullName(person.firstName, person.lastName);
+    const email = person.email.toLowerCase();
+    if (names.has(name) || emails.has(email)) {
+      return `${label}This person is already on the request. Each caretaker needs a different name and email, and you are already the primary caretaker.`;
+    }
+    names.add(name);
+    emails.add(email);
+  }
+  return null;
 }
 
 export function validateSecondaryCaretaker(caretaker) {
@@ -130,11 +171,14 @@ export function validateSecondaryCaretaker(caretaker) {
   ) {
     return "Please fill out all required fields (First Name, Last Name, Email Address, Phone Number, Address, City, State, and Zip Code).";
   }
+  if (!validateName(caretaker.firstName) || !validateName(caretaker.lastName)) {
+    return "First and last name must each have at least two letters.";
+  }
   if (!validateEmail(caretaker.email)) {
     return "Please enter a valid email address (e.g., user@example.com).";
   }
   if (!validatePhone(caretaker.phone)) {
-    return "Please enter a valid phone number (must contain 7 to 15 digits).";
+    return "Please enter a valid phone number (exactly 10 digits, not starting with 0).";
   }
   return null;
 }
