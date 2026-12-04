@@ -55,13 +55,13 @@ Tested on MySQL with a temporary caretaker account, including wrong passwords, w
 Every read and change needs a server-side role check and input validation.
 
 ### Admin
-- [ ] Account requests: submit, approve and reject
-- [ ] Add a user, with a generated username and temporary password, and email them to the user (new users can't log in until this is done)
-- [ ] View, search and edit users (email, phone and address only)
-- [ ] Archive and restore users
-- [ ] Block removing a primary caretaker who still has enrolled children
-- [ ] Add a form to request account removal (the queue only has sample data)
-- [ ] Ask "Are you sure you want to remove...?" when approving a removal
+- [x] Account requests: submit, approve and reject
+- [x] Add a user, with a generated username and temporary password, and email them to the user
+- [x] View, search and edit users (email, phone and address only)
+- [x] Archive and restore users
+- [x] Block removing a primary caretaker who still has enrolled children
+- [x] Add a form to request account removal
+- [x] Ask "Are you sure you want to remove...?" when approving a removal
 
 ### Staff
 - [ ] Child requests: approve and reject adding or removing a child
@@ -107,7 +107,7 @@ Every read and change needs a server-side role check and input validation.
 - [ ] Test each role from start to finish, with several users logged in at once
 - [ ] Check that one caretaker can't open another family's child by changing the URL
 - [ ] Every action shows a confirmation message
-- [ ] Fix the 26 existing lint errors (`npm run lint`)
+- [ ] Fix the 12 remaining lint errors, all in the staff pages (`npm run lint`)
 - [ ] Change the page title from "Create Next App"
 - [ ] Write setup steps in `README.md`
 - [ ] Commit and push the remaining work

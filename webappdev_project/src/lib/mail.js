@@ -16,3 +16,14 @@ export async function sendSecurityCode(email, code, minutes) {
   });
   return true;
 }
+
+// Never falls back to the terminal, because passwords must not be displayed.
+export async function sendNewAccount(email, { firstName, username, password }) {
+  if (!process.env.SMTP_URL) throw new Error("SMTP_URL is not set.");
+  await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
+    from: process.env.MAIL_FROM,
+    to: email,
+    subject: "Your Smart Children account",
+    text: `Hello ${firstName},\n\nYour Smart Children account is ready.\n\nUsername: ${username}\nTemporary password: ${password}\n\nYou will be asked to choose a new password the first time you log in.`,
+  });
+}

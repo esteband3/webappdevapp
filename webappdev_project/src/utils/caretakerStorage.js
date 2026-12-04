@@ -1,7 +1,7 @@
 "use client";
 
 import { getChildren, saveChildren, getChildRequests, saveChildRequests, getAttendance, getPayments, savePayments, updatePaymentFromCaretaker } from "./staffStorage";
-import { getStoredUsers } from "./userStorage";
+import { validateEmail, validateName, validatePhone } from "../lib/validation";
 
 export function getChildrenForCaretaker(caretaker) {
   if (!caretaker) return [];
@@ -16,16 +16,6 @@ export function getChildrenForCaretaker(caretaker) {
 
 export function getChildForCaretaker(caretaker, childId) {
   return getChildrenForCaretaker(caretaker).find((child) => child.id === childId) || null;
-}
-
-export function getCaretakerProfile(auth) {
-  if (!auth) return null;
-  const found = getStoredUsers().find(
-    (u) =>
-      u.username?.toLowerCase() === auth.username?.toLowerCase() ||
-      u.email?.toLowerCase() === auth.email?.toLowerCase()
-  );
-  return found || auth;
 }
 
 // One entry per secondary caretaker, with every child they are authorized for.
@@ -96,23 +86,6 @@ export function submitChildRemoveRequest(child, reason) {
   };
   saveChildRequests([request, ...requests]);
   return request;
-}
-
-export function validateEmail(email) {
-  if (!email) return false;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email.trim());
-}
-
-export function validatePhone(phone) {
-  if (!phone) return false;
-  const phoneRegex = /^[0-9()+\-\s.]+$/;
-  const cleanPhone = phone.replace(/\D/g, "");
-  return phoneRegex.test(phone.trim()) && /^[1-9]\d{9}$/.test(cleanPhone);
-}
-
-export function validateName(name) {
-  return (name?.match(/\p{L}/gu) || []).length >= 2;
 }
 
 // Smart Children takes children from two years old until they turn six.

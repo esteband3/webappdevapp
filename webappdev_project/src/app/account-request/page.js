@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { submitAccountRequest } from "../../utils/requestStorage";
+import { submitAccountRequest } from "../../actions/account";
+import { getPersonError } from "../../lib/validation";
 
 export default function AccountRequestPage() {
   const [formData, setFormData] = useState({
@@ -14,12 +15,12 @@ export default function AccountRequestPage() {
     city: "",
     state: "",
     zipCode: "",
-    userType: "Caretaker",
-    notes: ""
+    userType: "Caretaker"
   });
 
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -30,51 +31,27 @@ export default function AccountRequestPage() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     setError("");
     setSuccess(false);
 
-    // Basic name validation
-    if (
-      formData.firstName.trim().length < 2 ||
-      formData.lastName.trim().length < 2
-    ) {
-      setError("First and last name must contain at least two characters.");
+    const problem = getPersonError(formData);
+    if (problem) {
+      setError(problem);
       return;
     }
 
-    // Basic email validation
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Please enter a valid email address.");
+    setBusy(true);
+    const result = await submitAccountRequest(formData).catch(() => ({
+      error: "Something went wrong. Please try again."
+    }));
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
       return;
     }
-
-    // Phone validation
-    const phoneDigits = formData.phone.replace(/\D/g, "");
-
-    if (phoneDigits.length !== 10 || phoneDigits.charAt(0) === "0") {
-      setError(
-        "Phone number must contain exactly 10 digits and cannot start with 0."
-      );
-      return;
-    }
-
-    // Address is required for caretakers
-    if (
-      formData.userType === "Caretaker" &&
-      (!formData.street ||
-        !formData.city ||
-        !formData.state ||
-        !formData.zipCode)
-    ) {
-      setError("Please complete all mailing address fields.");
-      return;
-    }
-
-    // Submit the request
-    submitAccountRequest(formData);
 
     setSuccess(true);
 
@@ -88,8 +65,7 @@ export default function AccountRequestPage() {
       city: "",
       state: "",
       zipCode: "",
-      userType: "Caretaker",
-      notes: ""
+      userType: "Caretaker"
     });
   };
 
@@ -294,6 +270,7 @@ export default function AccountRequestPage() {
             </div>
 
             {/* Mailing Address */}
+            {formData.userType === "Caretaker" && (
             <div>
 
               <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
@@ -316,7 +293,7 @@ export default function AccountRequestPage() {
                     type="text"
                     value={formData.street}
                     onChange={handleChange}
-                    required={formData.userType === "Caretaker"}
+                    required
                     placeholder="123 Main Street"
                     className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
                   />
@@ -338,7 +315,7 @@ export default function AccountRequestPage() {
                       type="text"
                       value={formData.city}
                       onChange={handleChange}
-                      required={formData.userType === "Caretaker"}
+                      required
                       className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
                     />
                   </div>
@@ -357,7 +334,7 @@ export default function AccountRequestPage() {
                       type="text"
                       value={formData.state}
                       onChange={handleChange}
-                      required={formData.userType === "Caretaker"}
+                      required
                       placeholder="TX"
                       className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
                     />
@@ -377,7 +354,7 @@ export default function AccountRequestPage() {
                       type="text"
                       value={formData.zipCode}
                       onChange={handleChange}
-                      required={formData.userType === "Caretaker"}
+                      required
                       placeholder="75001"
                       className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
                     />
@@ -386,13 +363,15 @@ export default function AccountRequestPage() {
                 </div>
               </div>
             </div>
+            )}
 
             {/* Submit */}
             <button
               type="submit"
+              disabled={busy}
               className="w-full rounded-xl bg-red-700 py-3 font-semibold text-white shadow-sm transition hover:bg-red-800 focus:ring-4 focus:ring-red-200"
             >
-              Submit Account Request
+              {busy ? "Submitting..." : "Submit Account Request"}
             </button>
 
           </form>

@@ -10,5 +10,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/staff/:path*", "/caretaker/:path*", "/change-password"],
+  matcher: ["/admin/:path*", "/staff/:path*", "/caretaker/:path*", "/change-password", "/request-removal"],
 };
