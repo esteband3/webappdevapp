@@ -128,8 +128,10 @@ export default function PaymentRecords({ child, payments }) {
                       </td>
                       <td className="px-5 py-3 font-semibold">{money(p.balance)}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-right">
-                        <button disabled={busy} className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60">Save</button>
-                        <button type="button" onClick={() => setEditing(null)} className="ml-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+                        {/* The keys keep React from turning the Update button into this submit button
+                            in the middle of a click, which would save the row before anything was changed. */}
+                        <button key="save" type="submit" disabled={busy} className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60">Save</button>
+                        <button key="cancel" type="button" onClick={() => setEditing(null)} className="ml-2 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Cancel</button>
                       </td>
                     </tr>
                   ) : (
@@ -141,6 +143,7 @@ export default function PaymentRecords({ child, payments }) {
                       <td className="px-5 py-3 font-semibold">{money(p.balance)}</td>
                       <td className="px-5 py-3 text-right">
                         <button
+                          key="edit"
                           type="button"
                           onClick={() => {
                             setFeedback(null);
