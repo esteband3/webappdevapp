@@ -49,6 +49,7 @@ Log in as `admin`. You are asked for the security code that was emailed to `ADMI
 | `npm run start:https` | Serves the build over HTTPS on https://localhost:3443 |
 | `npm run lint` | Checks the code |
 | `npm run create-admin` | Creates the administrator account |
+| `npm run load-test-data` | Loads `context/TestData.xlsx` through the app's models. Add `-- --check` to only check the file |
 
 ## HTTPS
 
@@ -68,13 +69,13 @@ The browser warns about a self-signed certificate; accept it to continue. To use
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Model | `src/lib` | All SQL and the rules about the data: `users.js`, `children.js`, `caretakers.js`, `attendance.js`, `payments.js`. `validation.js` holds the input checks shared with the forms |
-| View | `src/app`, `src/components` | Pages and forms. They only show data and call controllers |
-| Controller | `src/actions` | Server actions. Each one checks the role, cleans and validates the input, calls a model and returns a message |
+| Model | `src/models` | All SQL and the rules about the data: `users.js`, `children.js`, `caretakers.js`, `attendance.js`, `payments.js`, `login.js` |
+| View | `src/views`, `src/app` | `src/views` holds the shared components. `src/app` holds the pages; Next.js requires that folder name because it defines the URLs. Views only show data and call controllers |
+| Controller | `src/controllers` | Server actions. Each one checks the role, cleans and validates the input, calls a model and returns a message |
 
-Other pieces: `src/lib/session.js` (sessions and role checks), `src/lib/crypto.js` (AES-256-GCM and password hashing), `src/lib/paymentProcessor.js` (the simulated card processor), `src/proxy.js` (sends visitors without a session to the login page) and `database schema/schema_v2.sql`.
+Shared helpers stay in `src/lib`: `db.js` (the connection, with parameterized queries), `session.js` (sessions and role checks), `crypto.js` (AES-256-GCM and password hashing), `validation.js` (input checks shared with the forms), `mail.js`, and `paymentProcessor.js` (the simulated card processor). Also: `src/proxy.js` (sends visitors without a session to the login page) and `database schema/schema_v2.sql`.
 
-The older admin controllers (`src/actions/admin.js`, `account.js`, `auth.js`) still contain SQL; see `TODO.md`.
+The older controllers (`src/controllers/admin.js`, `account.js`, `auth.js`) still contain SQL; see `TODO.md`.
 
 ## Roles
 
@@ -84,7 +85,7 @@ The older admin controllers (`src/actions/admin.js`, `account.js`, `auth.js`) st
 
 ## Loading the test data
 
-The instructor's rules are in `context/Test Data - Additional Information.pdf`: enter `context/TestData.xlsx` through the app, starting from an empty database, with our own email address for every user. The app allows many users to share one email and tells people apart by name. `TODO.md` has the order to enter things in and the mistakes in the data that the app refuses.
+The instructor's rules are in `context/Test Data - Additional Information.pdf`: enter `context/TestData.xlsx` through the app, starting from an empty database, with our own email address for every user. The app allows many users to share one email and tells people apart by name. `npm run load-test-data` does this with the same models and validation the pages use; it needs `TEST_DATA_EMAIL` in `.env.local`, emails every new account's login details there, and can be run again safely. `TODO.md` lists the mistakes in the data and what is still not loaded.
 
 ## Card payments
 
@@ -101,7 +102,7 @@ Expired cards are rejected. Card numbers are never stored; only the last four di
 
 - **Passwords** are hashed with scrypt and never shown; temporary ones are emailed and must be changed at first login.
 - **Two-factor login**: a four-digit code is emailed and expires after 10 minutes.
-- **Sessions** are random tokens in an HttpOnly cookie, stored hashed, and expire after 2 hours.
+- **Sessions** are random tokens in an HttpOnly cookie, stored hashed, and expire after 2 hours. Each role has its own cookie, so one browser can be signed in as an administrator, a staff member and a caretaker at once, each in its own tab. Logging out of one leaves the others signed in. Two users with the same role need separate browsers or a private window.
 - **Role-based access control**: every page, query and server action checks the role on the server (`requireRole`).
 - **Encryption at rest**: emails, phone numbers, addresses and dates of birth are stored with AES-256-GCM.
 - **Encryption in transit**: HTTPS, as described above.

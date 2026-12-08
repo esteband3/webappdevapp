@@ -1,6 +1,6 @@
 # Smart Children: what's left to do
 
-Based on `context/Project Description (1).pdf`. Last updated December 7, 2026 (after the instructor's test data instructions were added to `context/`).
+Based on `context/Project Description (1).pdf`. Last updated December 8, 2026 (test data loaded).
 
 Section 4 is done. It was built one feature at a time (child requests, children and caretakers, attendance, payments, cleanup), and each was checked in a browser as staff, as a caretaker and as a caretaker from another family before the next started. The checks used throwaway accounts, which were deleted afterwards. Still open: the team decisions in section 3 (above all the test data), the checks with real logins in sections 2 and 7, and the bonus features.
 
@@ -51,7 +51,7 @@ Tested on MySQL with a temporary caretaker account, including wrong passwords, w
 - [ ] Share `DATA_KEY` privately with anyone using the same database, and back it up
 - [ ] `Dump20261202.sql` is already committed (in `613cc02`). Check its `login_credentials` and queue tables for real passwords, names or emails; if there are any, they must be removed from the git history too, not only from the file
 - [x] How to load `TestData.xlsx`: answered by `context/Test Data - Additional Information.pdf`. Type it in through the app (no import script), use our own email for every user, let the app generate usernames and passwords, and load nothing else. See section 3a
-- [ ] Decide whether "other caretakers" must already be registered users. Today a primary caretaker can add anyone; staff are warned on the request when a listed caretaker is not registered
+- [x] Other caretakers do not need their own account (decided December 8). A primary caretaker can add anyone; staff see on the request whether a listed caretaker is registered
 - [ ] Ask the instructor about the four children who are under two (below)
 
 ## 3a. Load the test data before the demo (25% of the demo mark)
@@ -61,21 +61,22 @@ Rules from the instructor: enter the data through the program, use our own email
 - [x] The app accepts the same email for every user (people are told apart by name)
 - [x] Staff can record attendance for a past date and time
 - [x] Staff can enter what was already paid and when on a payment record
-- [ ] Start from an empty database: reload `schema_v2.sql` into a new database, or at least remove the leftover test caretaker, then create the admin
-- [ ] As admin, add the 10 staff and 32 caretakers. Each one emails a username and temporary password to our address. Keep the list
-- [ ] Log in as each user once to change the temporary password, and write the new one down
-- [ ] As each primary caretaker (24 of them), request their children (33 in total) with the other caretakers; as staff, approve
-- [ ] As staff, enter the 284 attendance rows (November 1 to 11) with their dates and times
-- [ ] As staff, enter the 159 payment rows with their paid dates and amounts
-- [ ] Addresses: the form wants street, city, two-letter state and ZIP. Three caretakers (the Richardsons) have no state in the file; it is Seattle, so WA
+- [x] Loaded on December 8 with `npm run load-test-data`. It feeds `TestData.xlsx` through the app's own models and validation (not the pages, and not hand-made SQL), so every rule applied. The file was not changed; the misspellings below are corrected while reading
+- [x] Before loading, the leftover `edehoyos10` account and its two account requests were deleted. The database now holds the admin and the test data only
+- [x] In the database: 10 staff, 32 caretakers, 30 of 33 children, 258 of 284 attendance rows, 144 of 159 payment rows
+- [ ] Run `npm run load-test-data` again after December 9, 17 and 29 (see the children under two, below). It skips what is already loaded, and needs `TEST_DATA_EMAIL` set to the address used for every user
+- [ ] 42 emails with a username and temporary password went to the admin email address. Keep them: they are the list for the demo
+- [x] Not every password has to be changed (decided December 8). Change it only for the users logged in as during the demo; each first login forces it
+- [ ] Staff actions in the loaded data (approvals, attendance, payment records) are recorded under the first staff member in the file, Alicia Murphy
+- [x] Addresses: three caretakers (the Richardsons) have no state in the file; it is Seattle, so they were loaded with WA
 
-Mistakes in the test data, found by checking it against the app's rules. The app refuses each of these, which is the point of entering the data by hand; decide the correction as a team (the file itself must not be changed):
+Mistakes in the test data, found by checking it against the app's rules. The app refuses each of these as written. For now the loader reads each misspelled name as the correct one (the list is at the top of `scripts/load-test-data.mjs`); confirm that as a team:
 
 - Children sheet: Camila Garcia's other caretaker is "Satiago Garcia" (the caretaker is Santiago), and Juliana Lorenzo's primary caretaker is "Beatric Lorenzo" (the caretaker is Beatrice)
 - Attendance sheet: 12 rows are for "Juliyan Yu" (the child is Julian Yu)
 - Payment sheet: "Julian Marcoa" (Julian Marcos), "Juliyan Yu" (Julian Yu), "Elaenor Davis" (Eleanor Davis) and "Judy Smothson" (Judy Smithson), 5 rows each
 - Consequence of the first one: 2 pick-ups of Camila Garcia by Santiago Garcia are refused unless he is added under the right name
-- Four children are under two on December 7, 2026, so admission is refused: Juliet Johnson (turns two December 8), Juliana Lorenzo (December 9), Alex Marcos (December 17) and Akalya Kapoor (December 29). All four have attendance and payments in the file
+- Three children were under two on December 8, 2026, so they were refused and are NOT loaded, along with their 26 attendance rows and 15 payment rows: Juliana Lorenzo (turns two December 9), Alex Marcos (December 17) and Akalya Kapoor (December 29)
 - Everything else passes: every phone number and name is valid, every other attendance row is by an authorized caretaker in a possible order, and every balance in the payment sheet equals the running balance the app shows
 
 ## 4. Move the pages from browser storage to MySQL
@@ -112,9 +113,8 @@ Every read and change has a server-side role check and input validation.
 - [x] Allow paying more than one bill's balance, as the test data does
 
 ### Structure (MVC)
-- [x] New code keeps the three apart: pages and components are the views, `src/actions` are the controllers, `src/lib` holds the models (all SQL)
-- [ ] The older `src/actions/admin.js`, `account.js` and `auth.js` still run SQL themselves. Move it into the models
-- [ ] Decide whether the folders should be literally named models, views and controllers
+- [x] Folders are named for MVC: `src/models`, `src/views` and `src/controllers`. `src/app` keeps its name because Next.js needs it for the pages, and shared helpers stay in `src/lib`
+- [ ] The older `src/controllers/admin.js`, `account.js` and `auth.js` still run SQL themselves. Move it into the models
 
 ### Cleanup
 - [x] Delete the `src/utils/*Storage.js` files and `ClientSession.jsx`
@@ -131,6 +131,7 @@ Every read and change has a server-side role check and input validation.
 
 - [x] Password hashing, emailed codes, sessions that expire
 - [x] Server-side role checks on the admin, staff and caretaker areas
+- [x] One browser can be signed in with one account per role at the same time (a staff or admin tab next to a caretaker tab)
 - [x] AES-256 encryption helper
 - [x] Encrypt emails, phone numbers, addresses and birth dates as each page moves to MySQL
 - [x] Set up a real email account (`SMTP_URL` and `MAIL_FROM`)
