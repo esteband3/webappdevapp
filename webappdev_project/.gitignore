@@ -45,3 +45,8 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+
+# kept on this computer only
+context/
+database schema/
+TODO.md
