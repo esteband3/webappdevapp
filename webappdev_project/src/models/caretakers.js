@@ -1,9 +1,9 @@
 import "server-only";
-import { decrypt, encrypt, hashEmail } from "./crypto";
-import { query } from "./db";
-import { requireRole } from "./session";
+import { decrypt, encrypt, hashEmail } from "../lib/crypto";
+import { query } from "../lib/db";
+import { requireRole } from "../lib/session";
 import { decryptAddress, encryptAddress, encryptPhone, hashPhone } from "./users";
-import { formatPhone } from "./validation";
+import { formatPhone } from "../lib/validation";
 
 // The caretaker profile of a signed-in caretaker. `run` is query or a transaction's query function.
 export async function getCaretakerId(run, userId) {

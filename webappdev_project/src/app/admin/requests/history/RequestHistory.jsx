@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AdminNavBar from "../../../../components/adminNavBar";
+import AdminNavBar from "../../../../views/adminNavBar";
 
 export default function RequestHistory({ history }) {
   const [filterAction, setFilterAction] = useState("All");

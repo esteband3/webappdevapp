@@ -1,9 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { decrypt, encrypt, hashEmail, hashPassword, hmac } from "./crypto";
-import { query } from "./db";
-import { requireRole, requireUser } from "./session";
-import { formatPhone, getDigits, getUsernameBase } from "./validation";
+import { decrypt, encrypt, hashEmail, hashPassword, hmac } from "../lib/crypto";
+import { query } from "../lib/db";
+import { requireRole, requireUser } from "../lib/session";
+import { formatPhone, getDigits, getUsernameBase } from "../lib/validation";
 
 export const USER_TYPES = { caretaker: "Caretaker", staff: "Staff Member" };
 export const ROLES = { Caretaker: "caretaker", "Staff Member": "staff" };

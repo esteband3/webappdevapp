@@ -1,6 +1,6 @@
-import { getEnrolledChildren } from "../../../lib/attendance";
-import { getChild } from "../../../lib/children";
-import { getPaymentsForChild } from "../../../lib/payments";
+import { getEnrolledChildren } from "../../../models/attendance";
+import { getChild } from "../../../models/children";
+import { getPaymentsForChild } from "../../../models/payments";
 import PaymentRecords from "./PaymentRecords";
 
 export default async function PaymentsPage({ searchParams }) {

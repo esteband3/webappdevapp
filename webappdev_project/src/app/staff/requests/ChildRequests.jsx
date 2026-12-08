@@ -6,7 +6,7 @@ import {
   approveChildRequest,
   rejectChildRemoval,
   rejectChildRequest,
-} from "../../../actions/staff";
+} from "../../../controllers/staff";
 import { formatSecondaryAddress } from "../../../utils/caretakerFormat";
 
 const PER_PAGE = 5;

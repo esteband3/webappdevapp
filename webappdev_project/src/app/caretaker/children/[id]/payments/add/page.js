@@ -1,6 +1,6 @@
-import ChildNotFound from "../../../../../../components/caretaker/ChildNotFound";
-import { getMyChild } from "../../../../../../lib/children";
-import { getMyChildPayments } from "../../../../../../lib/payments";
+import ChildNotFound from "../../../../../../views/caretaker/ChildNotFound";
+import { getMyChild } from "../../../../../../models/children";
+import { getMyChildPayments } from "../../../../../../models/payments";
 import PaymentForm from "./PaymentForm";
 
 export default async function MakePaymentPage({ params }) {

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import EditSecondaryCaretakerModal from "../../../../../components/caretaker/EditSecondaryCaretakerModal";
-import RemoveSecondaryCaretakerModal from "../../../../../components/caretaker/RemoveSecondaryCaretakerModal";
-import StatusMessage from "../../../../../components/caretaker/StatusMessage";
-import { removeOtherCaretaker } from "../../../../../actions/caretaker";
+import EditSecondaryCaretakerModal from "../../../../../views/caretaker/EditSecondaryCaretakerModal";
+import RemoveSecondaryCaretakerModal from "../../../../../views/caretaker/RemoveSecondaryCaretakerModal";
+import StatusMessage from "../../../../../views/caretaker/StatusMessage";
+import { removeOtherCaretaker } from "../../../../../controllers/caretaker";
 import { formatSecondaryAddress } from "../../../../../utils/caretakerFormat";
 
 // `caretakers` are the people authorized for this child; `childOptions` are all of the caretaker's children.

@@ -3,7 +3,7 @@
 import { encrypt, hashEmail } from "../lib/crypto";
 import { query } from "../lib/db";
 import { requireUser } from "../lib/session";
-import { encryptAddress, encryptPhone, ROLES } from "../lib/users";
+import { encryptAddress, encryptPhone, ROLES } from "../models/users";
 import { cleanPerson, getPersonError } from "../lib/validation";
 
 // Public: anyone can ask for an account. An administrator reviews it.

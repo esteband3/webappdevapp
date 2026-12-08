@@ -1,4 +1,4 @@
-import { getMyChildRequests } from "../../../../lib/children";
+import { getMyChildRequests } from "../../../../models/children";
 import { requireRole } from "../../../../lib/session";
 import RequestChildForm from "./RequestChildForm";
 

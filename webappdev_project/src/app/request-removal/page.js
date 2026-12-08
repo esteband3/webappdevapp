@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "../../lib/session";
-import { hasPendingRemoval } from "../../lib/users";
+import { hasPendingRemoval } from "../../models/users";
 import RemovalRequestForm from "./RemovalRequestForm";
 
 export default async function RequestRemovalPage() {

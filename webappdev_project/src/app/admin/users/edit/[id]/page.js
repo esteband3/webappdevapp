@@ -1,6 +1,6 @@
 import Link from "next/link";
-import AdminNavBar from "../../../../../components/adminNavBar";
-import { getActiveUser } from "../../../../../lib/users";
+import AdminNavBar from "../../../../../views/adminNavBar";
+import { getActiveUser } from "../../../../../models/users";
 import EditUserForm from "./EditUserForm";
 
 function UserNotFound() {

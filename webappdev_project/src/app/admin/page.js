@@ -1,6 +1,6 @@
 import Link from "next/link";
-import AdminNavBar from "../../components/adminNavBar";
-import { getActiveUsers } from "../../lib/users";
+import AdminNavBar from "../../views/adminNavBar";
+import { getActiveUsers } from "../../models/users";
 
 export default async function AdminPage() {
   const users = await getActiveUsers();

@@ -1,4 +1,4 @@
-import CaretakerNavBar from "../../components/caretakerNavBar";
+import CaretakerNavBar from "../../views/caretakerNavBar";
 import { requireRole } from "../../lib/session";
 
 export default async function CaretakerLayout({ children }) {

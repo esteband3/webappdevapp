@@ -1,6 +1,6 @@
 "use client";
 
-import { logout } from "../actions/auth";
+import { logout } from "../controllers/auth";
 
 // Older versions kept data in the browser. Nothing does now, so clear what is left.
 function clearOldBrowserData() {

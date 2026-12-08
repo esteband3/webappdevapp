@@ -1,4 +1,4 @@
-import { getActiveUsers } from "../../../lib/users";
+import { getActiveUsers } from "../../../models/users";
 import UserDirectory from "./UserDirectory";
 
 export default async function UsersDirectoryPage() {

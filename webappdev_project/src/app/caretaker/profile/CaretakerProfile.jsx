@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AddSecondaryCaretakerForm from "../../../components/caretaker/AddSecondaryCaretakerForm";
-import ChangePasswordForm from "../../../components/ChangePasswordForm";
-import EditSecondaryCaretakerModal from "../../../components/caretaker/EditSecondaryCaretakerModal";
-import RemoveSecondaryCaretakerModal from "../../../components/caretaker/RemoveSecondaryCaretakerModal";
-import StatusMessage from "../../../components/caretaker/StatusMessage";
-import { removeOtherCaretaker, restoreOtherCaretaker } from "../../../actions/caretaker";
+import AddSecondaryCaretakerForm from "../../../views/caretaker/AddSecondaryCaretakerForm";
+import ChangePasswordForm from "../../../views/ChangePasswordForm";
+import EditSecondaryCaretakerModal from "../../../views/caretaker/EditSecondaryCaretakerModal";
+import RemoveSecondaryCaretakerModal from "../../../views/caretaker/RemoveSecondaryCaretakerModal";
+import StatusMessage from "../../../views/caretaker/StatusMessage";
+import { removeOtherCaretaker, restoreOtherCaretaker } from "../../../controllers/caretaker";
 import { formatSecondaryAddress } from "../../../utils/caretakerFormat";
 
 const FAILED = { error: "Something went wrong. Please try again." };

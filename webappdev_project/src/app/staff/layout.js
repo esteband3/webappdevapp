@@ -1,4 +1,4 @@
-import StaffNavBar from "../../components/staffNavBar";
+import StaffNavBar from "../../views/staffNavBar";
 import { requireRole } from "../../lib/session";
 
 export default async function StaffLayout({ children }) {

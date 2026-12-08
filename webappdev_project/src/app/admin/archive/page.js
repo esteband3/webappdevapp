@@ -1,4 +1,4 @@
-import { getArchivedUsers } from "../../../lib/users";
+import { getArchivedUsers } from "../../../models/users";
 import UserArchive from "./UserArchive";
 
 export default async function ArchivePage() {

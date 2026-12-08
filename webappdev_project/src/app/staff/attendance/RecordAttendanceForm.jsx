@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { recordAttendance } from "../../../actions/staff";
+import { recordAttendance } from "../../../controllers/staff";
 
 const INPUT = "w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100";
 const EMPTY = { childId: "", action: "Drop-off", firstName: "", lastName: "", date: "", time: "" };

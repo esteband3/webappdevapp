@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import SecondaryCaretakerFields from "../../../../components/caretaker/SecondaryCaretakerFields";
-import StatusMessage from "../../../../components/caretaker/StatusMessage";
-import { submitChildRequest } from "../../../../actions/caretaker";
+import SecondaryCaretakerFields from "../../../../views/caretaker/SecondaryCaretakerFields";
+import StatusMessage from "../../../../views/caretaker/StatusMessage";
+import { submitChildRequest } from "../../../../controllers/caretaker";
 import { cleanChildRequest, getChildRequestError } from "../../../../lib/validation";
 import { EMPTY_SECONDARY_CARETAKER } from "../../../../utils/caretakerFormat";
 

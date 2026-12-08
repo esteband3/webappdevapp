@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { submitCode, submitPassword } from "../../actions/auth";
+import { submitCode, submitPassword } from "../../controllers/auth";
 
 const FAILED = { error: "Something went wrong. Please try again." };
 

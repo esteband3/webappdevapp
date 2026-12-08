@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AdminNavBar from "../../../components/adminNavBar";
+import AdminNavBar from "../../../views/adminNavBar";
 import {
   approveAddRequest,
   rejectAddRequest,
   approveRemoveRequest,
   rejectRemoveRequest
-} from "../../../actions/admin";
+} from "../../../controllers/admin";
 
 const FAILED = { error: "Something went wrong. Please try again." };
 

@@ -1,8 +1,8 @@
 import "server-only";
 import { getCaretakerId } from "./caretakers";
-import { query } from "./db";
-import { requireRole } from "./session";
-import { parseDate } from "./validation";
+import { query } from "../lib/db";
+import { requireRole } from "../lib/session";
+import { parseDate } from "../lib/validation";
 
 const SELECT_ATTENDANCE = `
   SELECT a.id, a.event_type, DATE_FORMAT(a.occurred_at, '%Y-%m-%d') AS day, DATE_FORMAT(a.occurred_at, '%l:%i %p') AS time,

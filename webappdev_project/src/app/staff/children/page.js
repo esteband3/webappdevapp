@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { searchChildren } from "../../../lib/children";
+import { searchChildren } from "../../../models/children";
 
 const INPUT = "w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100";
 const text = (value) => (typeof value === "string" ? value.trim().slice(0, 50) : "");

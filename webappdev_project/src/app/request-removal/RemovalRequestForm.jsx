@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { requestAccountRemoval } from "../../actions/account";
+import { requestAccountRemoval } from "../../controllers/account";
 
 export default function RemovalRequestForm({ home, pending }) {
   const [reason, setReason] = useState("");

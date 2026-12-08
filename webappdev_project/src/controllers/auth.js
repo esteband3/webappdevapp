@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { hashPassword, hmac, verifyPassword } from "../lib/crypto";
 import { query, transaction } from "../lib/db";
-import { CODE_MINUTES, finishLogin, startLogin } from "../lib/login";
+import { CODE_MINUTES, finishLogin, startLogin } from "../models/login";
 import { getPasswordError } from "../lib/passwordPolicy";
 import { COOKIE_OPTIONS, createSession, deleteSession, requireUser } from "../lib/session";
 

@@ -1,5 +1,5 @@
-import ChildNotFound from "../../../../components/caretaker/ChildNotFound";
-import { getMyChild } from "../../../../lib/children";
+import ChildNotFound from "../../../../views/caretaker/ChildNotFound";
+import { getMyChild } from "../../../../models/children";
 import { requireRole } from "../../../../lib/session";
 import ChildProfile from "./ChildProfile";
 

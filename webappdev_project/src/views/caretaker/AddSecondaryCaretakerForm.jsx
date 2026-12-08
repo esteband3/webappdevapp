@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import SecondaryCaretakerFields from "./SecondaryCaretakerFields";
-import { addOtherCaretaker } from "../../actions/caretaker";
+import { addOtherCaretaker } from "../../controllers/caretaker";
 import { cleanCaretaker, getCaretakerError } from "../../lib/validation";
 import { EMPTY_SECONDARY_CARETAKER } from "../../utils/caretakerFormat";
 

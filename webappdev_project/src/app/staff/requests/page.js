@@ -1,4 +1,4 @@
-import { getChildRequestQueue } from "../../../lib/children";
+import { getChildRequestQueue } from "../../../models/children";
 import ChildRequests from "./ChildRequests";
 
 export default async function ChildRequestsPage() {

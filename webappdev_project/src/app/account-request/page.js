@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { submitAccountRequest } from "../../actions/account";
+import { submitAccountRequest } from "../../controllers/account";
 import { getPersonError } from "../../lib/validation";
 
 export default function AccountRequestPage() {

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import ChildNotFound from "../../../../../components/caretaker/ChildNotFound";
-import PaymentTable from "../../../../../components/PaymentTable";
-import { getMyChild } from "../../../../../lib/children";
-import { getMyChildPayments } from "../../../../../lib/payments";
+import ChildNotFound from "../../../../../views/caretaker/ChildNotFound";
+import PaymentTable from "../../../../../views/PaymentTable";
+import { getMyChild } from "../../../../../models/children";
+import { getMyChildPayments } from "../../../../../models/payments";
 import { requireRole } from "../../../../../lib/session";
 import { money } from "../../../../../utils/caretakerFormat";
 

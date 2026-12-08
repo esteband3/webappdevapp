@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import ChangePasswordForm from "../../components/ChangePasswordForm";
-import LogoutButton from "../../components/LogoutButton";
+import ChangePasswordForm from "../../views/ChangePasswordForm";
+import LogoutButton from "../../views/LogoutButton";
 
 export default function ChangePasswordCard({ required, home }) {
   const router = useRouter();

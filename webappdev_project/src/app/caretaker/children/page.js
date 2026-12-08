@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMyChildren } from "../../../lib/children";
+import { getMyChildren } from "../../../models/children";
 
 export default async function CaretakerChildren({ searchParams }) {
   const { q } = await searchParams;

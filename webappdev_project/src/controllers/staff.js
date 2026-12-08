@@ -1,13 +1,13 @@
 "use server";
 
 // Controllers for the staff area. Each checks the role and leaves the data work
-// to the models in src/lib.
+// to the models in src/models.
 
 import { ActionError, check, roleAction, toId } from "../lib/action";
-import { recordAttendance as saveAttendance } from "../lib/attendance";
-import { addPayment as addBill, updatePayment as updateBill } from "../lib/payments";
+import { recordAttendance as saveAttendance } from "../models/attendance";
+import { addPayment as addBill, updatePayment as updateBill } from "../models/payments";
 import { parseAmount, parseDate, validateName } from "../lib/validation";
-import { admitChild, rejectChildRequest as rejectRequest, removeChild } from "../lib/children";
+import { admitChild, rejectChildRequest as rejectRequest, removeChild } from "../models/children";
 
 export async function approveChildRequest(id) {
   return roleAction("staff", async (run, staff) => check(await admitChild(run, toId(id), staff.id)));

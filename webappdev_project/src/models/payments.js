@@ -1,8 +1,8 @@
 import "server-only";
 import { getCaretakerId } from "./caretakers";
-import { query } from "./db";
-import { authorize } from "./paymentProcessor";
-import { requireRole } from "./session";
+import { query } from "../lib/db";
+import { authorize } from "../lib/paymentProcessor";
+import { requireRole } from "../lib/session";
 
 // One row per bill. The balance is the running balance after that bill, so
 // underpayments and overpayments carry over to the child's next bill.

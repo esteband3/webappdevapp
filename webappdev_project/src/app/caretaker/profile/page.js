@@ -1,5 +1,5 @@
-import { getMyOtherCaretakers } from "../../../lib/caretakers";
-import { getMyProfile } from "../../../lib/users";
+import { getMyOtherCaretakers } from "../../../models/caretakers";
+import { getMyProfile } from "../../../models/users";
 import CaretakerProfile from "./CaretakerProfile";
 
 export default async function CaretakerProfilePage() {

@@ -1,8 +1,8 @@
 import "server-only";
 import { randomInt, timingSafeEqual } from "node:crypto";
-import { decrypt, hashPassword, hmac, verifyPassword } from "./crypto";
-import { query } from "./db";
-import { sendSecurityCode } from "./mail";
+import { decrypt, hashPassword, hmac, verifyPassword } from "../lib/crypto";
+import { query } from "../lib/db";
+import { sendSecurityCode } from "../lib/mail";
 
 export const CODE_MINUTES = 10;
 const MAX_CODE_ATTEMPTS = 5;

@@ -1,4 +1,4 @@
-import { getPendingRequests } from "../../../lib/users";
+import { getPendingRequests } from "../../../models/users";
 import PendingRequests from "./PendingRequests";
 
 export default async function PendingRequestsPage() {

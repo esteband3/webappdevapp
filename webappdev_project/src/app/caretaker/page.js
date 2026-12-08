@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMyChildren } from "../../lib/children";
+import { getMyChildren } from "../../models/children";
 import { requireRole } from "../../lib/session";
 
 export default async function CaretakerHome() {

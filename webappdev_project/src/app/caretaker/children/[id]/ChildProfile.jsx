@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import StatusMessage from "../../../../components/caretaker/StatusMessage";
-import { requestChildRemoval } from "../../../../actions/caretaker";
+import StatusMessage from "../../../../views/caretaker/StatusMessage";
+import { requestChildRemoval } from "../../../../controllers/caretaker";
 
 // `child` belongs to the signed-in caretaker; the server has already checked.
 export default function ChildProfile({ child, primaryName }) {

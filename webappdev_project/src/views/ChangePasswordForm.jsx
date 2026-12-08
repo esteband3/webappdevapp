@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { changePassword } from "../actions/auth";
+import { changePassword } from "../controllers/auth";
 import { getPasswordError, PASSWORD_RULES } from "../lib/passwordPolicy";
 
 const FIELDS = [

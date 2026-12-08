@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getStaffStats } from "../../lib/children";
+import { getStaffStats } from "../../models/children";
 import { requireRole } from "../../lib/session";
 
 export default async function StaffHome() {

@@ -1,6 +1,6 @@
-import AttendanceTable from "../../../components/AttendanceTable";
-import { getAttendanceByDay, getAttendanceForChild, getEnrolledChildren } from "../../../lib/attendance";
-import { getChild } from "../../../lib/children";
+import AttendanceTable from "../../../views/AttendanceTable";
+import { getAttendanceByDay, getAttendanceForChild, getEnrolledChildren } from "../../../models/attendance";
+import { getChild } from "../../../models/children";
 import { parseDate } from "../../../lib/validation";
 import RecordAttendanceForm from "./RecordAttendanceForm";
 

@@ -1,7 +1,7 @@
 "use server";
 
 // Controllers for the caretaker area. Each checks the role, cleans and validates
-// what the browser sent, and leaves the data work to the models in src/lib.
+// what the browser sent, and leaves the data work to the models in src/models.
 
 import { ActionError, check, roleAction, toId } from "../lib/action";
 import {
@@ -10,9 +10,9 @@ import {
   removeOtherCaretaker as removeOther,
   restoreOtherCaretaker as restoreOther,
   updateOtherCaretaker as updateOther,
-} from "../lib/caretakers";
-import { createChildRemovalRequest, createChildRequest } from "../lib/children";
-import { payByCard } from "../lib/payments";
+} from "../models/caretakers";
+import { createChildRemovalRequest, createChildRequest } from "../models/children";
+import { payByCard } from "../models/payments";
 import {
   cleanCaretaker,
   cleanCard,

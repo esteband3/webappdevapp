@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addPayment, updatePayment } from "../../../actions/staff";
+import { addPayment, updatePayment } from "../../../controllers/staff";
 import { money } from "../../../utils/caretakerFormat";
 
 const INPUT = "w-full rounded-xl border border-slate-300 px-4 py-3 text-sm";

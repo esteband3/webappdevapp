@@ -1,8 +1,8 @@
 import Link from "next/link";
-import AttendanceTable from "../../../../../components/AttendanceTable";
-import ChildNotFound from "../../../../../components/caretaker/ChildNotFound";
-import { getMyChildAttendance } from "../../../../../lib/attendance";
-import { getMyChild } from "../../../../../lib/children";
+import AttendanceTable from "../../../../../views/AttendanceTable";
+import ChildNotFound from "../../../../../views/caretaker/ChildNotFound";
+import { getMyChildAttendance } from "../../../../../models/attendance";
+import { getMyChild } from "../../../../../models/children";
 
 export default async function ChildAttendance({ params }) {
   const { id } = await params;

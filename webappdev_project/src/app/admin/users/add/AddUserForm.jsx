@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import AdminNavBar from "../../../../components/adminNavBar";
-import { addUser } from "../../../../actions/admin";
+import AdminNavBar from "../../../../views/adminNavBar";
+import { addUser } from "../../../../controllers/admin";
 import { getPersonError, getUsernameBase } from "../../../../lib/validation";
 
 const FAILED = { error: "Something went wrong. Please try again." };

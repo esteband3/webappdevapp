@@ -13,7 +13,7 @@ import {
   encryptPhone,
   hashPhone,
   USER_TYPES,
-} from "../lib/users";
+} from "../models/users";
 import { cleanPerson, getContactError, getPersonError } from "../lib/validation";
 
 const ALREADY_REVIEWED = "This request has already been reviewed.";

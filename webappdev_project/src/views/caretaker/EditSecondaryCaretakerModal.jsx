@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import SecondaryCaretakerFields from "./SecondaryCaretakerFields";
-import { updateOtherCaretaker } from "../../actions/caretaker";
+import { updateOtherCaretaker } from "../../controllers/caretaker";
 import { cleanCaretaker, getCaretakerError } from "../../lib/validation";
 
 // `person` must include `id` and `authorizedChildIds`, the children they are currently authorized for.

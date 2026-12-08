@@ -1,10 +1,10 @@
 import "server-only";
 import { findCaretakerAccount, getCaretakerId, linkOtherCaretaker } from "./caretakers";
-import { decrypt, encrypt, hmac } from "./crypto";
-import { query } from "./db";
-import { requireRole } from "./session";
+import { decrypt, encrypt, hmac } from "../lib/crypto";
+import { query } from "../lib/db";
+import { requireRole } from "../lib/session";
 import { decryptAddress, encryptAddress, encryptPhone } from "./users";
-import { cleanCaretaker, formatPhone, getChildRequestError, parseDate } from "./validation";
+import { cleanCaretaker, formatPhone, getChildRequestError, parseDate } from "../lib/validation";
 
 export const encryptDob = (dob) => encrypt(dob);
 export const hashDob = (dob) => hmac("dob", dob);

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import AttendanceTable from "../../../../components/AttendanceTable";
-import { getAttendanceForChild } from "../../../../lib/attendance";
-import PaymentTable from "../../../../components/PaymentTable";
-import { getChild } from "../../../../lib/children";
-import { getPaymentsForChild } from "../../../../lib/payments";
+import AttendanceTable from "../../../../views/AttendanceTable";
+import { getAttendanceForChild } from "../../../../models/attendance";
+import PaymentTable from "../../../../views/PaymentTable";
+import { getChild } from "../../../../models/children";
+import { getPaymentsForChild } from "../../../../models/payments";
 
 const HEADING = "text-xs font-bold uppercase tracking-wider text-slate-500";
 

@@ -1,5 +1,5 @@
-import ChildNotFound from "../../../../../components/caretaker/ChildNotFound";
-import { getMyOtherCaretakers } from "../../../../../lib/caretakers";
+import ChildNotFound from "../../../../../views/caretaker/ChildNotFound";
+import { getMyOtherCaretakers } from "../../../../../models/caretakers";
 import ChildCaretakers from "./ChildCaretakers";
 
 export default async function ChildCaretakersPage({ params }) {
