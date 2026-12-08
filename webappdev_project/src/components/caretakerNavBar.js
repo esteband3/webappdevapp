@@ -11,7 +11,7 @@ const links = [
   ["My Profile", "/caretaker/profile"],
 ];
 
-export default function CaretakerNavBar() {
+export default function CaretakerNavBar({ userName }) {
   const pathname = usePathname();
 
   return (
@@ -31,6 +31,7 @@ export default function CaretakerNavBar() {
               {label}
             </Link>
           ))}
+          <span className="mx-2 hidden text-sm text-red-100 md:inline">{userName}</span>
           <LogoutButton className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-red-800" />
         </div>
       </div>

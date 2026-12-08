@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import LogoutButton from "./LogoutButton";
-import { getAuth } from "../utils/authStorage";
 import { useState } from "react";
 
 export default function AdminNavbar() {
   const [usersOpen, setUsersOpen] = useState(false);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [admin] = useState(() => getAuth());
 
   return (
     <nav className="bg-red-700 text-white shadow-md">
@@ -143,7 +141,7 @@ export default function AdminNavbar() {
               }}
               className="rounded-lg px-4 py-2 font-medium transition hover:bg-red-800"
             >
-              {admin?.name || "Admin"} {adminOpen ? "▲" : "▼"}
+              Administrator {adminOpen ? "▲" : "▼"}
             </button>
 
             {adminOpen && (
