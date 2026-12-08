@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:https": "next dev --experimental-https",
     "build": "next build",
     "start": "next start",
+    "start:https": "NODE_ENV=production node --env-file=.env.local server.mjs",
     "lint": "eslint",
     "create-admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/create-admin.mjs"
   },
