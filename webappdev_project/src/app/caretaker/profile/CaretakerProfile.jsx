@@ -7,32 +7,28 @@ import ChangePasswordForm from "../../../components/ChangePasswordForm";
 import EditSecondaryCaretakerModal from "../../../components/caretaker/EditSecondaryCaretakerModal";
 import RemoveSecondaryCaretakerModal from "../../../components/caretaker/RemoveSecondaryCaretakerModal";
 import StatusMessage from "../../../components/caretaker/StatusMessage";
-import { getAuth } from "../../../utils/authStorage";
+import { removeOtherCaretaker, restoreOtherCaretaker } from "../../../actions/caretaker";
 import { formatSecondaryAddress } from "../../../utils/caretakerFormat";
-import {
-  getArchivedSecondaryCaretakers,
-  getChildrenForCaretaker,
-  groupSecondaryCaretakers,
-  removeSecondaryCaretakerFromAll,
-  restoreArchivedSecondaryCaretaker,
-} from "../../../utils/caretakerStorage";
 
-export default function CaretakerProfile({ profile }) {
-  const [auth] = useState(() => getAuth());
-  const [children, setChildren] = useState(() => getChildrenForCaretaker(auth));
-  const [archived, setArchived] = useState(() => getArchivedSecondaryCaretakers());
+const FAILED = { error: "Something went wrong. Please try again." };
+
+// `childOptions` are the caretaker's own children; `caretakers` and `archived` are the people they added.
+export default function CaretakerProfile({ profile, childOptions, caretakers, archived }) {
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showAddSecondary, setShowAddSecondary] = useState(false);
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
 
-  const secondaryCaretakers = groupSecondaryCaretakers(children);
+  const children = childOptions;
+  const secondaryCaretakers = caretakers;
+  const fullName = (person) => `${person.firstName} ${person.lastName}`;
 
-  const refresh = () => {
-    setChildren(getChildrenForCaretaker(auth));
-    setArchived(getArchivedSecondaryCaretakers());
+  const show = (result, success) => {
+    setError(result.error || "");
+    setMessage(result.error ? "" : success);
   };
 
   const handlePasswordSaved = () => {
@@ -40,39 +36,40 @@ export default function CaretakerProfile({ profile }) {
     setPasswordMessage("Your account password has been updated successfully.");
   };
 
-  const handleSecondaryAdded = () => {
-    refresh();
+  const handleSecondaryAdded = (person, registered) => {
     setShowAddSecondary(false);
-    setMessage("Secondary caretaker added successfully.");
+    const name = `${person.firstName.trim()} ${person.lastName.trim()}`;
+    show({}, registered
+      ? `${name} was added as an authorized caretaker and linked to their Smart Children account.`
+      : `${name} was added as an authorized caretaker. They have no Smart Children account, so a new record was created for them.`);
   };
 
   const openEdit = (person) => {
     setMessage("");
+    setError("");
     setEditing(person);
   };
 
   const handleEditSaved = () => {
-    refresh();
     setEditing(null);
-    setMessage("Secondary caretaker profile and child authorizations updated successfully.");
+    show({}, "Caretaker profile and child authorizations updated successfully.");
   };
 
-  const handleRemove = () => {
-    removeSecondaryCaretakerFromAll(removing);
-    refresh();
+  const handleRemove = async () => {
+    const person = removing;
+    const result = await removeOtherCaretaker(person.id).catch(() => FAILED);
     setRemoving(null);
-    setMessage("Secondary caretaker removed and archived successfully.");
+    show(result, `${fullName(person)} was removed from all of your children and archived.`);
   };
 
-  const handleRestoreSecondary = (archivedId) => {
-    restoreArchivedSecondaryCaretaker(archivedId);
-    refresh();
-    setMessage("Archived secondary caretaker restored successfully.");
+  const handleRestoreSecondary = async (person) => {
+    const result = await restoreOtherCaretaker(person.id).catch(() => FAILED);
+    show(result, `${fullName(person)} is authorized again.`);
   };
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
-      <StatusMessage message={message} />
+      <StatusMessage message={message} error={error} />
       <section className="max-w-3xl">
         <div className="mb-6">
           <h2 className="text-3xl font-bold text-slate-900">Caretaker Profile</h2>
@@ -172,6 +169,7 @@ export default function CaretakerProfile({ profile }) {
                   onClick={() => {
                     setShowAddSecondary(!showAddSecondary);
                     setMessage("");
+                    setError("");
                   }}
                   className="rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-800"
                 >
@@ -193,9 +191,9 @@ export default function CaretakerProfile({ profile }) {
           {/* List of Secondary Caretakers */}
           {secondaryCaretakers.length > 0 ? (
             <div className="mt-6 space-y-4">
-              {secondaryCaretakers.map((person, idx) => (
+              {secondaryCaretakers.map((person) => (
                 <div
-                  key={`${person.email || person.firstName}-${idx}`}
+                  key={person.id}
                   className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-5 sm:flex-row sm:items-center"
                 >
                   <div>
@@ -253,7 +251,7 @@ export default function CaretakerProfile({ profile }) {
             <div>
               <h3 className="text-xl font-bold text-slate-900">Archived Secondary Caretakers</h3>
               <p className="mt-1 text-sm text-slate-500">
-                Secondary caretakers previously removed from authorization. You can restore their access or permanently delete them.
+                Caretakers you removed from all of your children. Their records are kept, and you can restore their access.
               </p>
             </div>
             <div>
@@ -284,11 +282,10 @@ export default function CaretakerProfile({ profile }) {
                         </span>
                       )}
                     </div>
-                    {person.childName && (
-                      <p className="mt-1 text-xs text-slate-500">
-                        Previously authorized for: <span className="font-semibold text-slate-700">{person.childName}</span>
-                      </p>
-                    )}
+                    <p className="mt-1 text-xs text-slate-500">
+                      Previously authorized for:{" "}
+                      <span className="font-semibold text-slate-700">{person.formerChildren.map((ch) => ch.name).join(", ")}</span>
+                    </p>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                       {person.email && <span>Email: {person.email}</span>}
                       {person.phone && <span>Phone: {person.phone}</span>}
@@ -298,7 +295,7 @@ export default function CaretakerProfile({ profile }) {
                   </div>
                   <div className="flex items-center gap-2 self-start sm:self-center">
                     <button
-                      onClick={() => handleRestoreSecondary(person.id)}
+                      onClick={() => handleRestoreSecondary(person)}
                       className="rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
                     >
                       Restore Authorization

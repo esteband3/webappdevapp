@@ -1,13 +1,10 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { getAuth } from "../../utils/authStorage";
-import { getChildrenForCaretaker } from "../../utils/caretakerStorage";
+import { getMyChildren } from "../../lib/children";
+import { requireRole } from "../../lib/session";
 
-export default function CaretakerHome() {
-  const [auth] = useState(() => getAuth());
-  const [children] = useState(() => getChildrenForCaretaker(auth));
+export default async function CaretakerHome() {
+  const auth = await requireRole("caretaker");
+  const children = await getMyChildren();
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">

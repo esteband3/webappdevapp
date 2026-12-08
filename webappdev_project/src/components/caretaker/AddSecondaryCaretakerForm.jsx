@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import SecondaryCaretakerFields from "./SecondaryCaretakerFields";
-import { cleanSecondaryCaretaker, EMPTY_SECONDARY_CARETAKER } from "../../utils/caretakerFormat";
-import { addSecondaryCaretakerForChildren, validateSecondaryCaretaker } from "../../utils/caretakerStorage";
+import { addOtherCaretaker } from "../../actions/caretaker";
+import { cleanCaretaker, getCaretakerError } from "../../lib/validation";
+import { EMPTY_SECONDARY_CARETAKER } from "../../utils/caretakerFormat";
 
 export default function AddSecondaryCaretakerForm({ childOptions, onCancel, onSaved }) {
   const [form, setForm] = useState(() => ({
@@ -11,21 +12,25 @@ export default function AddSecondaryCaretakerForm({ childOptions, onCancel, onSa
     authorizedChildIds: childOptions.map((c) => c.id),
   }));
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     if (form.authorizedChildIds.length === 0) {
       setError("Please select at least one authorized child for the secondary caretaker.");
       return;
     }
-    const valError = validateSecondaryCaretaker(form);
+    const valError = getCaretakerError(cleanCaretaker(form));
     if (valError) {
       setError(valError);
       return;
     }
-    addSecondaryCaretakerForChildren(form.authorizedChildIds, cleanSecondaryCaretaker(form));
-    onSaved();
+    setBusy(true);
+    const result = await addOtherCaretaker(form).catch(() => ({ error: "Something went wrong. Please try again." }));
+    setBusy(false);
+    if (result.error) setError(result.error);
+    else onSaved(form, result.registered);
   };
 
   return (
@@ -45,7 +50,8 @@ export default function AddSecondaryCaretakerForm({ childOptions, onCancel, onSa
       <div className="mt-5 flex gap-3">
         <button
           type="submit"
-          className="rounded-xl bg-red-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-red-800"
+          disabled={busy}
+          className="rounded-xl bg-red-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-red-800 disabled:opacity-60"
         >
           Save Secondary Caretaker
         </button>

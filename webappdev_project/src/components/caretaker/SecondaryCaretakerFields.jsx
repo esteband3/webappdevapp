@@ -1,7 +1,8 @@
 // Inputs shared by the add form, the edit modal and the child request form.
 // Leave out `childOptions` to hide the authorized children choices.
 // `stacked` gives relationship and email a full row each.
-export default function SecondaryCaretakerFields({ form, setForm, childOptions, stacked = false }) {
+// `lockContact` makes the name and contact details read-only (for someone with their own account).
+export default function SecondaryCaretakerFields({ form, setForm, childOptions, stacked = false, lockContact = false }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {childOptions && (
@@ -40,9 +41,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
         <input
           placeholder="First Name"
           required
+          disabled={lockContact}
           value={form.firstName}
           onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -51,9 +53,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
         <input
           placeholder="Last Name"
           required
+          disabled={lockContact}
           value={form.lastName}
           onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -63,7 +66,7 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           placeholder="e.g. Grandmother, Aunt, Neighbor"
           value={form.relationship}
           onChange={(e) => setForm({ ...form, relationship: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -73,9 +76,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           placeholder="Email Address (e.g. user@example.com)"
           type="email"
           required
+          disabled={lockContact}
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -85,9 +89,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           placeholder="Phone Number (e.g. (555) 234-5678)"
           type="tel"
           required
+          disabled={lockContact}
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -96,9 +101,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
         <input
           placeholder="Street Address (e.g. 123 Main St)"
           required
+          disabled={lockContact}
           value={form.address}
           onChange={(e) => setForm({ ...form, address: e.target.value, street: e.target.value })}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
         />
       </div>
 
@@ -108,9 +114,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           <input
             placeholder="City (e.g. Austin)"
             required
+            disabled={lockContact}
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -119,9 +126,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           <input
             placeholder="State (e.g. TX)"
             required
+            disabled={lockContact}
             value={form.state}
             onChange={(e) => setForm({ ...form, state: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -130,9 +138,10 @@ export default function SecondaryCaretakerFields({ form, setForm, childOptions, 
           <input
             placeholder="ZIP Code (e.g. 78701)"
             required
+            disabled={lockContact}
             value={form.zipCode}
             onChange={(e) => setForm({ ...form, zipCode: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
       </div>

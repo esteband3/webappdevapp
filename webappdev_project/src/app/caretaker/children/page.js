@@ -1,19 +1,10 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { getAuth } from "../../../utils/authStorage";
-import { getChildrenForCaretaker } from "../../../utils/caretakerStorage";
+import { getMyChildren } from "../../../lib/children";
 
-export default function CaretakerChildren() {
-  const [children] = useState(() => getChildrenForCaretaker(getAuth()));
-  const [search, setSearch] = useState("");
-
-  const filteredChildren = children.filter((child) =>
-    `${child.firstName || ""} ${child.lastName || ""}`
-      .toLowerCase()
-      .includes(search.toLowerCase().trim())
-  );
+export default async function CaretakerChildren({ searchParams }) {
+  const { q } = await searchParams;
+  const search = typeof q === "string" ? q.trim().slice(0, 50) : "";
+  const children = await getMyChildren(search);
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -21,16 +12,25 @@ export default function CaretakerChildren() {
         <h2 className="text-3xl font-bold text-slate-900">My Children</h2>
         <p className="mt-1 text-slate-500">Only children for whom you are the primary caretaker are shown.</p>
       </div>
-      <div className="mb-5">
+      <form action="/caretaker/children" className="mb-5 flex max-w-xl gap-2">
         <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          name="q"
+          type="search"
+          defaultValue={search}
+          maxLength={50}
           placeholder="Search by child's first or last name..."
-          className="w-full max-w-xl rounded-xl border border-slate-300 bg-white px-4 py-3"
+          aria-label="Search by child's first or last name"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
         />
-      </div>
+        <button className="rounded-xl bg-red-700 px-5 py-3 font-semibold text-white hover:bg-red-800">Search</button>
+        {search && (
+          <Link href="/caretaker/children" className="rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+            Clear
+          </Link>
+        )}
+      </form>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {filteredChildren.map((child) => (
+        {children.map((child) => (
           <Link
             key={child.id}
             href={`/caretaker/children/${child.id}`}
@@ -43,9 +43,9 @@ export default function CaretakerChildren() {
             <p className="mt-4 text-sm font-semibold text-red-700">View child profile →</p>
           </Link>
         ))}
-        {filteredChildren.length === 0 && (
+        {children.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-500">
-            No children found.
+            {search ? `No children found matching "${search}".` : "You have no enrolled children yet."}
           </div>
         )}
       </div>
