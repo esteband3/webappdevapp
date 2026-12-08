@@ -18,7 +18,7 @@
 --   * A child removal request comes from that child's primary caretaker.
 --   * Drop-off and pick-up are only by the primary caretaker or a caretaker in
 --     child_caretakers with removed_at IS NULL.
---   * A child is two to five years old when admitted.
+--   * A child is six months to five years old when admitted.
 
 SET NAMES utf8mb4;
 

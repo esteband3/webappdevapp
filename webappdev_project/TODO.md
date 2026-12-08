@@ -52,7 +52,7 @@ Tested on MySQL with a temporary caretaker account, including wrong passwords, w
 - [ ] `Dump20261202.sql` is already committed (in `613cc02`). Check its `login_credentials` and queue tables for real passwords, names or emails; if there are any, they must be removed from the git history too, not only from the file
 - [x] How to load `TestData.xlsx`: answered by `context/Test Data - Additional Information.pdf`. Type it in through the app (no import script), use our own email for every user, let the app generate usernames and passwords, and load nothing else. See section 3a
 - [x] Other caretakers do not need their own account (decided December 8). A primary caretaker can add anyone; staff see on the request whether a listed caretaker is registered
-- [ ] Ask the instructor about the four children who are under two (below)
+- [x] Children under two: the team set the admission age to six months through five years (decided December 8), so every child in the test data is admitted. The project description says two to five, so be ready to explain the change
 
 ## 3a. Load the test data before the demo (25% of the demo mark)
 
@@ -63,8 +63,8 @@ Rules from the instructor: enter the data through the program, use our own email
 - [x] Staff can enter what was already paid and when on a payment record
 - [x] Loaded on December 8 with `npm run load-test-data`. It feeds `TestData.xlsx` through the app's own models and validation (not the pages, and not hand-made SQL), so every rule applied. The file was not changed; the misspellings below are corrected while reading
 - [x] Before loading, the leftover `edehoyos10` account and its two account requests were deleted. The database now holds the admin and the test data only
-- [x] In the database: 10 staff, 32 caretakers, 30 of 33 children, 258 of 284 attendance rows, 144 of 159 payment rows
-- [ ] Run `npm run load-test-data` again after December 9, 17 and 29 (see the children under two, below). It skips what is already loaded, and needs `TEST_DATA_EMAIL` set to the address used for every user
+- [x] In the database: all 10 staff, 32 caretakers, 33 children, 284 attendance rows and 159 payment rows
+- [x] The three children who were under two (Juliana Lorenzo, Alex Marcos, Akalya Kapoor) were loaded on December 8 after the age rule changed, with their 26 attendance rows and 15 payment rows
 - [ ] 42 emails with a username and temporary password went to the admin email address. Keep them: they are the list for the demo
 - [x] Not every password has to be changed (decided December 8). Change it only for the users logged in as during the demo; each first login forces it
 - [ ] Staff actions in the loaded data (approvals, attendance, payment records) are recorded under the first staff member in the file, Alicia Murphy
@@ -76,7 +76,7 @@ Mistakes in the test data, found by checking it against the app's rules. The app
 - Attendance sheet: 12 rows are for "Juliyan Yu" (the child is Julian Yu)
 - Payment sheet: "Julian Marcoa" (Julian Marcos), "Juliyan Yu" (Julian Yu), "Elaenor Davis" (Eleanor Davis) and "Judy Smothson" (Judy Smithson), 5 rows each
 - Consequence of the first one: 2 pick-ups of Camila Garcia by Santiago Garcia are refused unless he is added under the right name
-- Three children were under two on December 8, 2026, so they were refused and are NOT loaded, along with their 26 attendance rows and 15 payment rows: Juliana Lorenzo (turns two December 9), Alex Marcos (December 17) and Akalya Kapoor (December 29)
+- Three children are under two (Juliana Lorenzo, Alex Marcos, Akalya Kapoor). They are admitted under the six-month minimum
 - Everything else passes: every phone number and name is valid, every other attendance row is by an authorized caretaker in a possible order, and every balance in the payment sheet equals the running balance the app shows
 
 ## 4. Move the pages from browser storage to MySQL
@@ -125,7 +125,7 @@ Every read and change has a server-side role check and input validation.
 - [x] Phone: exactly 10 digits, not starting with 0, on every form
 - [x] Names: at least two alphabetic characters
 - [x] Email and dates checked on every form
-- [x] Child's age is two to five when admitted, checked when the caretaker asks and again when staff approve
+- [x] Child's age is six months through five years when admitted, checked when the caretaker asks and again when staff approve
 
 ## 6. Security
 

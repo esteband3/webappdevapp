@@ -65,14 +65,15 @@ export function parseDate(text) {
   return real ? { year, month, day } : null;
 }
 
-// Smart Children admits children from two years old until they turn six.
+// Smart Children admits children from six months old until they turn six.
+// (The project description says two to five years; the team lowered the minimum
+// to six months so every child in the instructor's test data can be admitted.)
 export function getDobError(dob, today = new Date()) {
   const date = parseDate(dob);
   if (!date) return "Please enter a valid date of birth.";
-  const hadBirthday =
-    today.getMonth() + 1 > date.month || (today.getMonth() + 1 === date.month && today.getDate() >= date.day);
-  const age = today.getFullYear() - date.year - (hadBirthday ? 0 : 1);
-  return age >= 2 && age <= 5 ? null : "The child must be between two and five years old.";
+  const months =
+    (today.getFullYear() - date.year) * 12 + (today.getMonth() + 1 - date.month) - (today.getDate() < date.day ? 1 : 0);
+  return months >= 6 && months < 72 ? null : "The child must be between six months and five years old.";
 }
 
 // A caretaker other than the primary one. The forms call the street "address".
