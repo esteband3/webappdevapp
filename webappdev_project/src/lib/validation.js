@@ -54,3 +54,109 @@ export function getUsernameBase(firstName, lastName) {
   const letters = (text) => text.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
   return `${letters(firstName).charAt(0)}${letters(lastName)}` || "user";
 }
+
+// A real calendar date written as YYYY-MM-DD. Returns { year, month, day } or null.
+export function parseDate(text) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof text === "string" ? text : "");
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(year, month - 1, day);
+  const real = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  return real ? { year, month, day } : null;
+}
+
+// Smart Children admits children from two years old until they turn six.
+export function getDobError(dob, today = new Date()) {
+  const date = parseDate(dob);
+  if (!date) return "Please enter a valid date of birth.";
+  const hadBirthday =
+    today.getMonth() + 1 > date.month || (today.getMonth() + 1 === date.month && today.getDate() >= date.day);
+  const age = today.getFullYear() - date.year - (hadBirthday ? 0 : 1);
+  return age >= 2 && age <= 5 ? null : "The child must be between two and five years old.";
+}
+
+// A caretaker other than the primary one. The forms call the street "address".
+export function cleanCaretaker(data) {
+  const person = cleanPerson({ ...data, street: data?.street || data?.address, userType: "Caretaker" });
+  return { ...person, relationship: typeof data?.relationship === "string" ? data.relationship.trim() : "" };
+}
+
+export function getCaretakerError(person) {
+  if (person.relationship.length > 50) return "Relationship must be 50 characters or fewer.";
+  return getPersonError(person);
+}
+
+const MAX_OTHER_CARETAKERS = 10;
+
+// Keeps only the known fields of an admission request, as trimmed strings.
+export function cleanChildRequest(data) {
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+  const others = Array.isArray(data?.otherCaretakers) ? data.otherCaretakers : [];
+  return {
+    firstName: text(data?.firstName),
+    lastName: text(data?.lastName),
+    dob: text(data?.dob),
+    notes: text(data?.notes),
+    otherCaretakers: others.slice(0, MAX_OTHER_CARETAKERS + 1).map(cleanCaretaker),
+  };
+}
+
+// Checks a cleaned admission request. `primary` is the caretaker asking: { firstName, lastName }.
+export function getChildRequestError(request, primary) {
+  if (!validateName(request.firstName) || !validateName(request.lastName)) {
+    return "The child's first and last name must each have at least two letters, and at most 50 characters.";
+  }
+  const dobError = getDobError(request.dob);
+  if (dobError) return dobError;
+  if (request.notes.length > 1000) return "Notes must be 1000 characters or fewer.";
+  if (request.otherCaretakers.length > MAX_OTHER_CARETAKERS) {
+    return `A request can list at most ${MAX_OTHER_CARETAKERS} other caretakers.`;
+  }
+
+  // People are told apart by name: several users may share one email address.
+  const fullName = (person) => `${person.firstName} ${person.lastName}`.toLowerCase();
+  const names = new Set([fullName(primary)]);
+  for (const [index, person] of request.otherCaretakers.entries()) {
+    const label = `Caretaker ${index + 1}: `;
+    const error = getCaretakerError(person);
+    if (error) return label + error;
+    if (names.has(fullName(person))) {
+      return `${label}This person is already on the request. Each caretaker needs a different name, and you are already the primary caretaker.`;
+    }
+    names.add(fullName(person));
+  }
+  return null;
+}
+
+// A dollar amount from 0.01 to 9999.99 with at most two decimals. Returns it as "0.00" text, or null.
+export function parseAmount(value) {
+  const text = String(value ?? "").trim();
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) return null;
+  return Number(text).toFixed(2);
+}
+
+// Keeps only the card fields, as trimmed text. The number keeps its digits only.
+export function cleanCard(data) {
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+  return {
+    name: text(data?.name),
+    number: text(data?.number).replace(/[\s-]/g, ""),
+    expiration: text(data?.expiration),
+    securityCode: text(data?.securityCode),
+  };
+}
+
+// Checks a cleaned card. Returns an error message or null. Adds expMonth and expYear to the card.
+export function getCardError(card, today = new Date()) {
+  if (!validateName(card.name)) return "Enter the name on the card (at least two letters).";
+  if (!/^\d{16}$/.test(card.number)) return "The card number must have exactly 16 digits.";
+  const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(card.expiration);
+  if (!match) return "Enter the expiration date as MM/YY.";
+  card.expMonth = Number(match[1]);
+  card.expYear = 2000 + Number(match[2]);
+  const expired =
+    card.expYear < today.getFullYear() || (card.expYear === today.getFullYear() && card.expMonth < today.getMonth() + 1);
+  if (expired) return "This card has expired.";
+  if (!/^\d{3}$/.test(card.securityCode)) return "The security code must have exactly 3 digits.";
+  return null;
+}
