@@ -32,7 +32,7 @@ export default function CaretakerNavBar({ userName }) {
             </Link>
           ))}
           <span className="mx-2 hidden text-sm text-red-100 md:inline">{userName}</span>
-          <LogoutButton className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-red-800" />
+          <LogoutButton role="caretaker" className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-red-800" />
         </div>
       </div>
     </nav>

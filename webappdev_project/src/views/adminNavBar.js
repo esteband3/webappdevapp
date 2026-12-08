@@ -148,13 +148,13 @@ export default function AdminNavbar() {
               <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg bg-white py-2 text-sm shadow-lg">
 
                 <Link
-                  href="/change-password"
+                  href="/change-password?as=admin"
                   className="block px-4 py-3 text-slate-700 hover:bg-red-50 hover:text-red-700"
                 >
                   Change Password
                 </Link>
 
-                <LogoutButton className="block w-full px-4 py-3 text-left text-slate-700 hover:bg-red-50 hover:text-red-700" />
+                <LogoutButton role="admin" className="block w-full px-4 py-3 text-left text-slate-700 hover:bg-red-50 hover:text-red-700" />
 
               </div>
             )}

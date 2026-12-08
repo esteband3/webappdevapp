@@ -110,6 +110,7 @@ export default function CaretakerProfile({ profile, childOptions, caretakers, ar
 
           {showChangePassword && (
             <ChangePasswordForm
+              role="caretaker"
               onCancel={() => setShowChangePassword(false)}
               onSaved={handlePasswordSaved}
             />
@@ -147,7 +148,7 @@ export default function CaretakerProfile({ profile, childOptions, caretakers, ar
           <div className="mt-8 border-t border-slate-100 pt-6 flex justify-between items-center text-xs text-slate-400">
             <span>Account Role: Primary Caretaker</span>
             <span>Enrolled Children: {children.length}</span>
-            <Link href="/request-removal" className="font-semibold text-red-700 hover:underline">Request Account Removal</Link>
+            <Link href="/request-removal?as=caretaker" className="font-semibold text-red-700 hover:underline">Request Account Removal</Link>
           </div>
         </div>
 

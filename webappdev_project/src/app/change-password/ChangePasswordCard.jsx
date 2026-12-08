@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import ChangePasswordForm from "../../views/ChangePasswordForm";
 import LogoutButton from "../../views/LogoutButton";
 
-export default function ChangePasswordCard({ required, home }) {
+export default function ChangePasswordCard({ role, name, required, home }) {
   const router = useRouter();
 
   return (
@@ -14,13 +14,15 @@ export default function ChangePasswordCard({ required, home }) {
         <p className="mt-2 text-sm text-slate-500">
           {required
             ? "Your temporary password must be changed before you can continue."
-            : "You will be signed out on your other devices."}
+            : "You will be signed out on your other devices."}{" "}
+          Signed in as <strong>{name}</strong>.
         </p>
         <ChangePasswordForm
+          role={role}
           onSaved={(destination) => router.push(destination)}
           onCancel={required ? undefined : () => router.push(home)}
         />
-        {required && <div className="mt-5"><LogoutButton className="text-sm font-semibold text-slate-500 hover:text-slate-800" /></div>}
+        {required && <div className="mt-5"><LogoutButton role={role} className="text-sm font-semibold text-slate-500 hover:text-slate-800" /></div>}
       </div>
     </main>
   );

@@ -10,7 +10,8 @@ const FIELDS = [
   ["confirm", "Confirm New Password", "new-password"],
 ];
 
-export default function ChangePasswordForm({ onSaved, onCancel }) {
+// `role` is the sign-in whose password is changed: "admin", "staff" or "caretaker".
+export default function ChangePasswordForm({ role, onSaved, onCancel }) {
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -27,7 +28,7 @@ export default function ChangePasswordForm({ onSaved, onCancel }) {
     setSaving(true);
     let result;
     try {
-      result = await changePassword(form.current, form.next);
+      result = await changePassword(role, form.current, form.next);
     } catch {
       result = { error: "Something went wrong. Please try again." };
     }

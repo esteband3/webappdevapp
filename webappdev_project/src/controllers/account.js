@@ -2,7 +2,8 @@
 
 import { encrypt, hashEmail } from "../lib/crypto";
 import { query } from "../lib/db";
-import { requireUser } from "../lib/session";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "../lib/session";
 import { encryptAddress, encryptPhone, ROLES } from "../models/users";
 import { cleanPerson, getPersonError } from "../lib/validation";
 
@@ -32,9 +33,10 @@ export async function submitAccountRequest(data) {
 }
 
 // Caretakers and staff ask for their own account to be removed.
-export async function requestAccountRemoval(reason) {
-  const user = await requireUser();
-  if (user.role === "admin") return { error: "Administrator accounts cannot be removed here." };
+export async function requestAccountRemoval(role, reason) {
+  if (role === "admin") return { error: "Administrator accounts cannot be removed here." };
+  const user = await getCurrentUser(role);
+  if (!user) redirect("/login");
   const text = typeof reason === "string" ? reason.trim() : "";
   if (text.length > 500) return { error: "The reason must be 500 characters or fewer." };
   try {

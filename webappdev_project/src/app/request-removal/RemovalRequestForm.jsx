@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { requestAccountRemoval } from "../../controllers/account";
 
-export default function RemovalRequestForm({ home, pending }) {
+export default function RemovalRequestForm({ role, home, pending }) {
   const [reason, setReason] = useState("");
   const [submitted, setSubmitted] = useState(pending);
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export default function RemovalRequestForm({ home, pending }) {
     if (!window.confirm("Are you sure you want to request removal of your account?")) return;
     setError("");
     setBusy(true);
-    const result = await requestAccountRemoval(reason).catch(() => ({ error: "Something went wrong. Please try again." }));
+    const result = await requestAccountRemoval(role, reason).catch(() => ({ error: "Something went wrong. Please try again." }));
     setBusy(false);
     if (result.error) setError(result.error);
     else setSubmitted(true);

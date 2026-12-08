@@ -26,7 +26,7 @@ export default async function StaffHome() {
         ))}
       </div>
       <p className="mt-10 text-sm text-slate-500">
-        <Link href="/request-removal" className="font-semibold text-red-700 hover:underline">Request Account Removal</Link>
+        <Link href="/request-removal?as=staff" className="font-semibold text-red-700 hover:underline">Request Account Removal</Link>
       </p>
     </main>
   );

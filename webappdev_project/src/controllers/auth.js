@@ -7,7 +7,7 @@ import { hashPassword, hmac, verifyPassword } from "../lib/crypto";
 import { query, transaction } from "../lib/db";
 import { CODE_MINUTES, finishLogin, startLogin } from "../models/login";
 import { getPasswordError } from "../lib/passwordPolicy";
-import { COOKIE_OPTIONS, createSession, deleteSession, requireUser } from "../lib/session";
+import { COOKIE_OPTIONS, createSession, deleteSession, getCurrentUser, ROLES } from "../lib/session";
 
 // Between the two login steps, a signed cookie remembers which code was sent.
 const PENDING_COOKIE = "login_pending";
@@ -45,18 +45,20 @@ export async function submitCode(code) {
   if (!userId) return { error: "Invalid or expired security code. Try again, or go back to get a new code." };
 
   cookieStore.delete(PENDING_COOKIE);
-  await createSession(userId);
   const [user] = await query("SELECT role, must_change_password FROM users WHERE id = ?", [userId]);
-  return { destination: user.must_change_password ? "/change-password" : `/${user.role}` };
+  await createSession(userId, user.role);
+  return { destination: user.must_change_password ? `/change-password?as=${user.role}` : `/${user.role}` };
 }
 
-export async function logout() {
-  await deleteSession();
+// Signs out of one role. Other roles signed in from the same browser stay signed in.
+export async function logout(role) {
+  if (ROLES.includes(role)) await deleteSession(role);
   redirect("/login");
 }
 
-export async function changePassword(currentPassword, newPassword) {
-  const user = await requireUser();
+export async function changePassword(role, currentPassword, newPassword) {
+  const user = await getCurrentUser(role);
+  if (!user) redirect("/login");
   const error = getPasswordError(newPassword);
   if (error) return { error };
   if (typeof currentPassword !== "string" || currentPassword.length > 128) {
@@ -77,6 +79,6 @@ export async function changePassword(currentPassword, newPassword) {
     await run("DELETE FROM sessions WHERE user_id = ?", [user.id]);
   });
   // Every device is signed out; this one gets a new session.
-  await createSession(user.id);
+  await createSession(user.id, user.role);
   return { destination: `/${user.role}` };
 }

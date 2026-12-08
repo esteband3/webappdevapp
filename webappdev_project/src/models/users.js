@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { decrypt, encrypt, hashEmail, hashPassword, hmac } from "../lib/crypto";
 import { query } from "../lib/db";
-import { requireRole, requireUser } from "../lib/session";
+import { requireRole } from "../lib/session";
 import { formatPhone, getDigits, getUsernameBase } from "../lib/validation";
 
 export const USER_TYPES = { caretaker: "Caretaker", staff: "Staff Member" };
@@ -60,9 +60,9 @@ export async function getActiveUser(id) {
   return row ? toUser(row) : null;
 }
 
-// The signed-in caretaker's or staff member's own details.
+// The signed-in caretaker's own details.
 export async function getMyProfile() {
-  const user = await requireUser();
+  const user = await requireRole("caretaker");
   const [row] = await query(`${SELECT_USERS} AND u.id = ?`, [user.id]);
   return row ? toUser(row) : null;
 }

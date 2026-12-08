@@ -9,9 +9,10 @@ function clearOldBrowserData() {
     .forEach((key) => localStorage.removeItem(key));
 }
 
-export default function LogoutButton({ className }) {
+// `role` is the area this button is in: "admin", "staff" or "caretaker". Only that sign-in ends.
+export default function LogoutButton({ className, role }) {
   return (
-    <form action={logout} onSubmit={clearOldBrowserData}>
+    <form action={logout.bind(null, role)} onSubmit={clearOldBrowserData}>
       <button type="submit" className={className}>Log Out</button>
     </form>
   );
