@@ -1,6 +1,7 @@
 import { getEnrolledChildren } from "../../../models/attendance";
 import { getChild } from "../../../models/children";
 import { getPaymentsForChild } from "../../../models/payments";
+import ChildPicker from "../../../views/ChildPicker";
 import PaymentRecords from "./PaymentRecords";
 
 export default async function PaymentsPage({ searchParams }) {
@@ -12,6 +13,11 @@ export default async function PaymentsPage({ searchParams }) {
     childId ? getPaymentsForChild(childId) : [],
   ]);
 
+  // A removed child can still be looked up, so it is added to the list when it is the one on show.
+  const pickerOptions = child?.removedOn
+    ? [{ id: child.id, firstName: child.firstName, lastName: child.lastName, note: "removed" }, ...childOptions]
+    : childOptions;
+
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
       <div className="mb-7">
@@ -22,13 +28,14 @@ export default async function PaymentsPage({ searchParams }) {
       <form action="/staff/payments" className="mb-6 flex max-w-xl items-end gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex-1">
           <label htmlFor="child" className="mb-1 block text-xs font-semibold text-slate-700">Child</label>
-          <select id="child" name="child" defaultValue={child ? String(child.id) : ""} required className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
-            <option value="">Select a child</option>
-            {child?.removedOn && <option value={child.id}>{child.firstName} {child.lastName} (removed)</option>}
-            {childOptions.map((option) => (
-              <option key={option.id} value={option.id}>{option.firstName} {option.lastName}</option>
-            ))}
-          </select>
+          <ChildPicker
+            id="child"
+            name="child"
+            options={pickerOptions}
+            defaultValue={child ? child.id : ""}
+            required
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm"
+          />
         </div>
         <button className="rounded-xl bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800">Show</button>
       </form>

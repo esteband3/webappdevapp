@@ -2,6 +2,7 @@ import AttendanceTable from "../../../views/AttendanceTable";
 import { getAttendanceByDay, getAttendanceForChild, getEnrolledChildren } from "../../../models/attendance";
 import { getChild } from "../../../models/children";
 import { parseDate } from "../../../lib/validation";
+import ChildPicker from "../../../views/ChildPicker";
 import RecordAttendanceForm from "./RecordAttendanceForm";
 
 const INPUT = "rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100";
@@ -19,6 +20,11 @@ export default async function AttendancePage({ searchParams }) {
     childId ? getChild(childId) : null,
     childId ? getAttendanceForChild(childId) : [],
   ]);
+
+  // A removed child can still be looked up, so it is added to the list when it is the one on show.
+  const pickerOptions = child?.removedOn
+    ? [{ id: child.id, firstName: child.firstName, lastName: child.lastName, note: "removed" }, ...childOptions]
+    : childOptions;
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -64,13 +70,14 @@ export default async function AttendancePage({ searchParams }) {
             <input type="hidden" name="day" value={day} />
             <div>
               <label htmlFor="child" className="mb-1 block text-xs font-semibold text-slate-700">Child</label>
-              <select id="child" name="child" defaultValue={child ? String(child.id) : ""} required className={INPUT}>
-                <option value="">Select a child</option>
-                {child?.removedOn && <option value={child.id}>{child.firstName} {child.lastName} (removed)</option>}
-                {childOptions.map((option) => (
-                  <option key={option.id} value={option.id}>{option.firstName} {option.lastName}</option>
-                ))}
-              </select>
+              <ChildPicker
+                id="child"
+                name="child"
+                options={pickerOptions}
+                defaultValue={child ? child.id : ""}
+                required
+                className={`${INPUT} w-64`}
+              />
             </div>
             <button className={BUTTON}>Show</button>
           </form>

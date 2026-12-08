@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { recordAttendance } from "../../../controllers/staff";
+import ChildPicker from "../../../views/ChildPicker";
 
 const INPUT = "w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100";
 const EMPTY = { childId: "", action: "Drop-off", firstName: "", lastName: "", date: "", time: "" };
@@ -37,12 +38,14 @@ export default function RecordAttendanceForm({ childOptions }) {
       )}
       <div>
         <label htmlFor="att-child" className="mb-2 block text-sm font-semibold">Child</label>
-        <select id="att-child" value={form.childId} onChange={set("childId")} required className={INPUT}>
-          <option value="">Select a child</option>
-          {childOptions.map((child) => (
-            <option key={child.id} value={child.id}>{child.firstName} {child.lastName}</option>
-          ))}
-        </select>
+        <ChildPicker
+          id="att-child"
+          options={childOptions}
+          value={form.childId}
+          onChange={(childId) => setForm({ ...form, childId })}
+          required
+          className={INPUT}
+        />
       </div>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">Activity</legend>
